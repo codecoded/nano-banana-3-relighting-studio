@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Nano Banana 3 — Miniature Stairwell 3D Relighting Studio</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
@@ -25,6 +25,10 @@
     * { box-sizing: border-box; }
     canvas { touch-action: none; display: block; }
     input[type="range"] { cursor: pointer; }
+    html, body { overflow-x: hidden; }
+    button, a { touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
@@ -45,7 +49,7 @@
           3D surface normals, recessed depth, 6-part semantic masks, and debris/lamp-erased normals generated zero-shot from your single photo.
         </p>
       </div>
-      <div class="flex items-center gap-2 flex-wrap">
+      <div class="flex items-center gap-2 shrink-0">
         <button id="btn-orbit" type="button"
           class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium transition cursor-pointer">
           Orbit Light: ON
@@ -54,20 +58,26 @@
           class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--secondary)] transition cursor-pointer">
           Reset
         </button>
-        <a href="./tabletop.html" class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] hover:opacity-90 transition">Tabletop Demo →</a>
-        <a href="./spine-cat.html" class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] hover:opacity-90 transition">Spine Cat Rig →</a>
-        <a href="./ink-splats.html" class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] hover:opacity-90 transition">Ink 3D Splats →</a>
-        <a href="./ironman-racer.html" class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] hover:opacity-90 transition">Off-Road Racer →</a>
-        <a href="./spine-truck.html" class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] hover:opacity-90 transition">Spine Truck →</a>
-        <a href="./portal-alley.html" class="text-xs px-3 py-1.5 rounded-lg border border-amber-500/50 bg-[var(--secondary)] text-amber-300 font-medium hover:opacity-90 transition">3D Alley Portal →</a>
-        <a href="./optical-portal.html" class="text-xs px-3 py-1.5 rounded-lg border border-cyan-500/50 bg-[var(--secondary)] text-cyan-300 font-medium hover:opacity-90 transition">Glass &amp; Mirror Portal →</a>
-        <a href="./thermal-lab.html" class="text-xs px-3 py-1.5 rounded-lg border border-orange-500/60 bg-[var(--secondary)] text-orange-300 font-semibold hover:opacity-90 transition">🔥 GPU Thermal Lab →</a>
-        <a href="./photo-physics.html" class="text-xs px-3 py-1.5 rounded-lg border border-emerald-500/60 bg-[var(--secondary)] text-emerald-300 font-semibold hover:opacity-90 transition">⚡ Photo 3D Physics →</a>
-        <a href="./codecoded-hero.html" class="text-xs px-3 py-1.5 rounded-lg border border-amber-400/70 bg-amber-400/15 text-amber-300 font-semibold hover:opacity-90 transition">✦ codecoded Hero →</a>
-        <a href="./zombie-marine.html" class="text-xs px-3 py-1.5 rounded-lg border border-emerald-400/70 bg-emerald-400/15 text-emerald-300 font-semibold hover:opacity-90 transition">☠ HD-2D Marine →</a>
-        <a href="./ascent-kit.html" class="text-xs px-3 py-1.5 rounded-lg border border-cyan-400/70 bg-cyan-400/15 text-cyan-200 font-semibold hover:opacity-90 transition">🌆 The Ascent Kit →</a>
       </div>
     </header>
+
+    <!-- Horizontally Scrollable Mobile-Friendly Demo Showcase Rail -->
+    <nav aria-label="Nano Banana 3 Demos" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 whitespace-nowrap">
+      <span class="text-xs font-semibold text-[var(--muted-foreground)] pr-1 shrink-0">Demos:</span>
+      <a href="./ascent-threejs.html" class="text-xs px-2.5 py-1.5 rounded-lg border border-cyan-300/80 bg-cyan-400/20 text-cyan-200 font-semibold hover:opacity-90 transition shrink-0">🧊 Three.js Arcology →</a>
+      <a href="./ascent-kit.html" class="text-xs px-2.5 py-1.5 rounded-lg border border-cyan-400/60 bg-cyan-400/10 text-cyan-200 font-semibold hover:opacity-90 transition shrink-0">🌆 The Ascent Kit →</a>
+      <a href="./zombie-marine.html" class="text-xs px-2.5 py-1.5 rounded-lg border border-emerald-400/60 bg-emerald-400/10 text-emerald-300 font-semibold hover:opacity-90 transition shrink-0">☠ HD-2D Marine →</a>
+      <a href="./codecoded-hero.html" class="text-xs px-2.5 py-1.5 rounded-lg border border-amber-400/60 bg-amber-400/10 text-amber-300 font-semibold hover:opacity-90 transition shrink-0">✦ codecoded Hero →</a>
+      <a href="./photo-physics.html" class="text-xs px-2.5 py-1.5 rounded-lg border border-emerald-500/50 bg-[var(--secondary)] text-emerald-300 font-medium hover:opacity-90 transition shrink-0">⚡ Photo 3D Physics →</a>
+      <a href="./thermal-lab.html" class="text-xs px-2.5 py-1.5 rounded-lg border border-orange-500/50 bg-[var(--secondary)] text-orange-300 font-medium hover:opacity-90 transition shrink-0">🔥 GPU Thermal Lab →</a>
+      <a href="./optical-portal.html" class="text-xs px-2.5 py-1.5 rounded-lg border border-cyan-500/40 bg-[var(--secondary)] text-cyan-300 font-medium hover:opacity-90 transition shrink-0">Glass &amp; Mirror Portal →</a>
+      <a href="./portal-alley.html" class="text-xs px-2.5 py-1.5 rounded-lg border border-amber-500/40 bg-[var(--secondary)] text-amber-300 font-medium hover:opacity-90 transition shrink-0">3D Alley Portal →</a>
+      <a href="./spine-truck.html" class="text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] hover:opacity-90 transition shrink-0">Spine Truck →</a>
+      <a href="./ironman-racer.html" class="text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] hover:opacity-90 transition shrink-0">Off-Road Racer →</a>
+      <a href="./ink-splats.html" class="text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] hover:opacity-90 transition shrink-0">Ink 3D Splats →</a>
+      <a href="./spine-cat.html" class="text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] hover:opacity-90 transition shrink-0">Spine Cat Rig →</a>
+      <a href="./tabletop.html" class="text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] hover:opacity-90 transition shrink-0">Tabletop Demo →</a>
+    </nav>
 
     <!-- View Mode Strip -->
     <div class="flex items-center gap-1.5 overflow-x-auto pb-1 whitespace-nowrap" role="tablist" aria-label="View modes">
@@ -112,7 +122,7 @@
           </div>
 
           <!-- Mode Badges -->
-          <div id="badge-left" class="pointer-events-none absolute top-2.5 left-2.5 text-xs px-2.5 py-1 rounded-md bg-[var(--card)]/85 backdrop-blur border border-[var(--border)] text-[var(--foreground)] font-medium">
+          <div id="badge-left" class="pointer-events-none absolute top-2 left-2 max-w-[68%] truncate text-xs px-2 py-1 rounded-md bg-[var(--card)]/85 backdrop-blur border border-[var(--border)] text-[var(--foreground)] font-medium">
             Drag / move pointer inside stairwell to aim light
           </div>
           <div id="badge-right" class="hidden pointer-events-none absolute top-2.5 right-2.5 text-xs px-2.5 py-1 rounded-md bg-[var(--card)]/85 backdrop-blur border border-[var(--border)] text-[var(--foreground)] font-medium">

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Nano Banana 3 · Playable 3D Physics Marbles Inside a Photo</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
@@ -25,6 +25,10 @@
     * { box-sizing: border-box; }
     canvas { touch-action: none; display: block; }
     input[type="range"] { cursor: pointer; }
+    html, body { overflow-x: hidden; }
+    button, a { touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">

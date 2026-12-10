@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Nano Banana 3 — Live 3D Relighting &amp; Visual Perception Studio</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
@@ -34,6 +34,10 @@
       background-position: 0 0, 0 8px, 8px -8px, -8px 0px;
     }
     input[type="range"] { cursor: pointer; }
+    html, body { overflow-x: hidden; }
+    button, a { touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
@@ -110,7 +114,7 @@
           </div>
 
           <!-- Mode Banner Badges -->
-          <div id="badge-left" class="pointer-events-none absolute top-2.5 left-2.5 text-xs px-2.5 py-1 rounded-md bg-[var(--card)]/85 backdrop-blur border border-[var(--border)] text-[var(--foreground)] font-medium">
+          <div id="badge-left" class="pointer-events-none absolute top-2 left-2 max-w-[68%] truncate text-xs px-2 py-1 rounded-md bg-[var(--card)]/85 backdrop-blur border border-[var(--border)] text-[var(--foreground)] font-medium">
             Drag / move pointer to aim 3D point light
           </div>
           <div id="badge-right" class="hidden pointer-events-none absolute top-2.5 right-2.5 text-xs px-2.5 py-1 rounded-md bg-[var(--card)]/85 backdrop-blur border border-[var(--border)] text-[var(--foreground)] font-medium">

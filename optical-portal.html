@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Nano Banana 3 · Dual-Surface Glass &amp; Mirror Optical Portal</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
@@ -25,6 +25,10 @@
     * { box-sizing: border-box; }
     canvas { touch-action: none; display: block; }
     input[type="range"] { cursor: pointer; }
+    html, body { overflow-x: hidden; }
+    button, a { touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
@@ -91,7 +95,7 @@
             </div>
           </div>
 
-          <div id="badge-left" class="pointer-events-none absolute top-2.5 left-2.5 text-xs px-2.5 py-1 rounded-md bg-[#0b0d12]/85 backdrop-blur border border-white/15 text-slate-100 font-medium">
+          <div id="badge-left" class="pointer-events-none absolute top-2 left-2 max-w-[68%] truncate text-xs px-2 py-1 rounded-md bg-[#0b0d12]/85 backdrop-blur border border-white/15 text-slate-100 font-medium">
             Move pointer to shift parallax &amp; glide exterior streetlamp across glass &amp; mirror
           </div>
           <div id="badge-right" class="hidden pointer-events-none absolute top-2.5 right-2.5 text-xs px-2.5 py-1 rounded-md bg-[#0b0d12]/85 backdrop-blur border border-white/15 text-cyan-300 font-medium">

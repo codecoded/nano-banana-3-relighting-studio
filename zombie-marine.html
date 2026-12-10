@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Nano Banana 3 — HD-2D Zombie Space Marine Boss Arena</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
@@ -24,6 +24,10 @@
     * { box-sizing: border-box; }
     canvas { touch-action: none; display: block; }
     input[type="range"] { cursor: pointer; }
+    html, body { overflow-x: hidden; }
+    button, a { touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
@@ -58,6 +62,7 @@
           Reset Cam
         </button>
         <a href="./index.html" class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] hover:opacity-90 transition">← Stairwell Studio</a>
+        <a href="./ascent-threejs.html" class="text-xs px-3 py-1.5 rounded-lg border border-cyan-400/60 bg-cyan-400/10 text-cyan-200 font-medium hover:opacity-90 transition">🧊 Three.js Arcology</a>
         <a href="./codecoded-hero.html" class="text-xs px-3 py-1.5 rounded-lg border border-amber-400/60 bg-amber-400/10 text-amber-300 font-medium hover:opacity-90 transition">✦ codecoded Hero</a>
       </div>
     </header>
@@ -90,7 +95,7 @@
           <canvas id="glcanvas" width="1024" height="640" class="w-full h-auto cursor-grab active:cursor-grabbing"></canvas>
 
           <!-- Top-Left HUD Hint -->
-          <div id="hud-left" class="pointer-events-none absolute top-2.5 left-2.5 text-xs px-2.5 py-1 rounded-md bg-[var(--card)]/85 backdrop-blur border border-[var(--border)] text-[var(--foreground)] font-medium">
+          <div id="hud-left" class="pointer-events-none absolute top-2 left-2 max-w-[58%] truncate text-xs px-2 py-1 rounded-md bg-[var(--card)]/85 backdrop-blur border border-[var(--border)] text-[var(--foreground)] font-medium">
             Drag to orbit 3D arena · Scroll to zoom · Space to rev
           </div>
 
@@ -1387,6 +1392,35 @@
   });
 
   canvas.addEventListener("pointerup", () => { dragging = false; });
+
+  // 2-Finger Pinch-to-Zoom for Mobile Touchscreens
+  const zmTouches = new Map();
+  let zmLastPinch = 0;
+  canvas.addEventListener("pointerdown", (e) => {
+    if (e.pointerType === "touch") {
+      zmTouches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (zmTouches.size === 2) {
+        const pts = Array.from(zmTouches.values());
+        zmLastPinch = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        dragging = false;
+      }
+    }
+  });
+  canvas.addEventListener("pointermove", (e) => {
+    if (e.pointerType === "touch" && zmTouches.has(e.pointerId)) {
+      zmTouches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (zmTouches.size === 2 && state.tab === "arena") {
+        const pts = Array.from(zmTouches.values());
+        const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        if (zmLastPinch > 0) state.targetDist = Math.max(2.7, Math.min(6.4, state.targetDist - (d - zmLastPinch) * 0.012));
+        zmLastPinch = d;
+      }
+    }
+  });
+  const zmEndTouch = (e) => { zmTouches.delete(e.pointerId); if (zmTouches.size < 2) zmLastPinch = 0; };
+  window.addEventListener("pointerup", zmEndTouch);
+  window.addEventListener("pointercancel", zmEndTouch);
+
   canvas.addEventListener("pointercancel", () => { dragging = false; });
 
   canvas.addEventListener("wheel", (e) => {

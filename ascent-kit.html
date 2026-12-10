@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Nano Banana 3 — The Ascent Modular Cyberpunk PBR Kit &amp; 3D Map</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
@@ -24,6 +24,10 @@
     * { box-sizing: border-box; }
     canvas { touch-action: none; display: block; }
     input[type="range"] { cursor: pointer; }
+    html, body { overflow-x: hidden; }
+    button, a { touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
@@ -58,6 +62,7 @@
           Reset View
         </button>
         <a href="./index.html" class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] hover:opacity-90 transition">← Stairwell Studio</a>
+        <a href="./ascent-threejs.html" class="text-xs px-3 py-1.5 rounded-lg border border-cyan-300/70 bg-cyan-400/15 text-cyan-200 font-semibold hover:opacity-90 transition">🧊 Three.js World</a>
         <a href="./zombie-marine.html" class="text-xs px-3 py-1.5 rounded-lg border border-emerald-400/60 bg-emerald-400/10 text-emerald-300 font-medium hover:opacity-90 transition">☠ HD-2D Marine</a>
       </div>
     </header>
@@ -87,12 +92,12 @@
           <canvas id="glcanvas" width="1024" height="640" class="w-full h-auto cursor-crosshair"></canvas>
 
           <!-- Top-Left Controls Hint -->
-          <div id="hud-left" class="pointer-events-none absolute top-2.5 left-2.5 text-xs px-2.5 py-1 rounded-md bg-[var(--card)]/85 backdrop-blur border border-[var(--border)] text-[var(--foreground)] font-medium">
+          <div id="hud-left" class="pointer-events-none absolute top-2 left-2 max-w-[70%] truncate text-xs px-2 py-1 rounded-md bg-[var(--card)]/85 backdrop-blur border border-[var(--border)] text-[var(--foreground)] font-medium">
             WASD move · Mouse aim flashlight · Click/Space fire plasma · Right-drag or Q/E orbit
           </div>
 
           <!-- Top-Right Telemetry -->
-          <div id="hud-right" class="pointer-events-none absolute top-2.5 right-2.5 text-xs px-2.5 py-1 rounded-md bg-[var(--card)]/85 backdrop-blur border border-[var(--border)] text-[var(--muted-foreground)] font-mono tabular-nums">
+          <div id="hud-right" class="pointer-events-none hidden sm:block absolute top-2 right-2 text-xs px-2 py-1 rounded-md bg-[var(--card)]/85 backdrop-blur border border-[var(--border)] text-[var(--muted-foreground)] font-mono tabular-nums">
             PLAY · 8 Dynamic Lights
           </div>
 
@@ -120,6 +125,26 @@
           <div id="hud-bottom-suite" class="hidden pointer-events-none absolute bottom-2.5 left-2.5 right-2.5 text-xs px-3 py-2 rounded-lg bg-[var(--card)]/90 backdrop-blur border border-[var(--border)] text-[var(--foreground)] flex flex-wrap items-center justify-between gap-2">
             <span class="font-medium">TL: Albedo · TR: OpenGL 3D Normals · BL: POM Height · BR: PBR Mask (R=Metal, G=Emissive, B=Wet/Gloss)</span>
             <span id="suite-label" class="font-mono text-[var(--code-foreground)]">Seamless 512² Mipmapped</span>
+          </div>
+        </div>
+
+        <!-- Mobile / Tablet Touch Controls Dock (Press-and-hold D-Pad + 1-Finger Orbit + Fire) -->
+        <div id="mobile-touch-dock" class="lg:hidden flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[var(--card)] border border-[var(--border)] select-none">
+          <div class="grid grid-cols-3 gap-1 w-36 shrink-0">
+            <div></div>
+            <button data-key="KeyW" type="button" class="touch-dir text-xs py-2 rounded-lg bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] font-bold active:bg-[var(--primary)] active:text-[var(--primary-foreground)]">▲</button>
+            <div></div>
+            <button data-key="KeyA" type="button" class="touch-dir text-xs py-2 rounded-lg bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] font-bold active:bg-[var(--primary)] active:text-[var(--primary-foreground)]">◀</button>
+            <button data-key="KeyS" type="button" class="touch-dir text-xs py-2 rounded-lg bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] font-bold active:bg-[var(--primary)] active:text-[var(--primary-foreground)]">▼</button>
+            <button data-key="KeyD" type="button" class="touch-dir text-xs py-2 rounded-lg bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] font-bold active:bg-[var(--primary)] active:text-[var(--primary-foreground)]">▶</button>
+          </div>
+          <div class="flex flex-col gap-1.5 flex-1 min-w-0">
+            <button id="btn-touch-orbit" type="button" class="text-xs px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium">
+              👆 1-Finger Orbit: OFF
+            </button>
+            <button id="btn-touch-fire" type="button" class="text-xs px-3 py-2.5 rounded-lg border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold active:scale-95 transition">
+              ⚡ Fire Plasma Burst
+            </button>
           </div>
         </div>
 
@@ -1141,6 +1166,7 @@
       state.aimWorld = hit;
       state.hoverCell = worldToGrid(hit[0], hit[2]);
     }
+    if (e.pointerType === "touch" && touchOrbitMode) return;
     if (state.mode === "build") {
       buildPainting = true;
       applyBuildAt(state.hoverCell);
@@ -1184,6 +1210,65 @@
     }
   });
   window.addEventListener("keyup", (e) => { state.keysDown[e.code] = false; });
+
+
+  // ---------- Mobile Touch D-Pad, 1-Finger Orbit & 2-Finger Pinch Zoom ----------
+  let touchOrbitMode = false;
+  const activeTouches = new Map();
+  let lastPinchDist = 0;
+
+  document.querySelectorAll(".touch-dir").forEach((btn) => {
+    const code = btn.dataset.key;
+    const press = (e) => { e.preventDefault(); state.keysDown[code] = true; };
+    const release = () => { state.keysDown[code] = false; };
+    btn.addEventListener("pointerdown", press);
+    btn.addEventListener("pointerup", release);
+    btn.addEventListener("pointercancel", release);
+    btn.addEventListener("pointerleave", release);
+  });
+
+  const btnTouchOrbit = document.getElementById("btn-touch-orbit");
+  if (btnTouchOrbit) {
+    btnTouchOrbit.addEventListener("click", () => {
+      touchOrbitMode = !touchOrbitMode;
+      btnTouchOrbit.textContent = touchOrbitMode ? "👆 1-Finger Orbit: ON" : "👆 1-Finger Orbit: OFF";
+      setActiveBtns([btnTouchOrbit], () => touchOrbitMode);
+    });
+  }
+  const btnTouchFire = document.getElementById("btn-touch-fire");
+  if (btnTouchFire) {
+    btnTouchFire.addEventListener("click", () => firePlasma(true));
+  }
+
+  canvas.addEventListener("pointerdown", (e) => {
+    if (e.pointerType === "touch") {
+      activeTouches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (activeTouches.size === 2) {
+        const pts = Array.from(activeTouches.values());
+        lastPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        rightDragging = false;
+      } else if (touchOrbitMode && state.tab === "map") {
+        rightDragging = true;
+        lastMouseX = e.clientX; lastMouseY = e.clientY;
+      }
+    }
+  });
+  canvas.addEventListener("pointermove", (e) => {
+    if (e.pointerType === "touch" && activeTouches.has(e.pointerId)) {
+      activeTouches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (activeTouches.size === 2 && state.tab === "map") {
+        const pts = Array.from(activeTouches.values());
+        const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        if (lastPinchDist > 0) {
+          state.targetDist = Math.max(8.5, Math.min(23.0, state.targetDist - (d - lastPinchDist) * 0.035));
+        }
+        lastPinchDist = d;
+      }
+    }
+  });
+  const clearTouch = (e) => { activeTouches.delete(e.pointerId); if (activeTouches.size < 2) lastPinchDist = 0; };
+  window.addEventListener("pointerup", clearTouch);
+  window.addEventListener("pointercancel", clearTouch);
 
   // ---------- UI Helpers & Bindings ----------
   function setActiveBtns(list, matchFn) {
