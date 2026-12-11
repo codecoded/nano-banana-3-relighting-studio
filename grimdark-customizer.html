@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Grimdark Michelle · Modular Sub-Part 3D Outfit Customizer</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='24' font-size='24'>🪖</text></svg>" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --background: #08090d;
+      --card: #11131b;
+      --border: #232838;
+      --foreground: #f4f4f6;
+      --muted-foreground: #94a3b8;
+      --primary: #f97316;
+      --primary-foreground: #1b0a02;
+      --secondary: #1b1f2c;
+      --secondary-foreground: #e2e8f0;
+      --code-foreground: #fb923c;
+    }
+    * { box-sizing: border-box; }
+    html, body { overflow-x: hidden; }
+    body {
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    canvas { touch-action: none; display: block; width: 100%; height: 100%; }
+    button, a { touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+    input[type="range"] { cursor: pointer; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-7xl mx-auto p-2.5 sm:p-5 space-y-3 sm:space-y-4">
+
+    <!-- Header -->
+    <header class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[var(--border)]">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2 flex-wrap">
+          <h1 class="text-sm sm:text-lg font-semibold tracking-tight text-[var(--foreground)]">
+            Grimdark Michelle · Modular Sub-Part Outfit Customizer
+          </h1>
+          <span class="text-xs px-2 py-0.5 rounded-full bg-orange-500/15 text-orange-300 border border-orange-500/40 font-medium">
+            Discrete UV Islands · Live 5-Map PBR Compositor
+          </span>
+        </div>
+        <p class="hidden sm:block text-xs text-[var(--muted-foreground)] mt-1">
+          Keep Grimdark Spec-Ops locked as your base character and hot-swap Trousers, Vest &amp; Gauntlets, Boots, and Comm-Pods independently — compositing Albedo, Tangent Normals, Steep POM Height, ORM &amp; Emissive live per UV zone.
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button id="btn-mobile-wardrobe" type="button"
+          class="lg:hidden text-xs px-2.5 py-1.5 rounded-lg border border-orange-400/80 bg-orange-500/20 text-orange-100 font-semibold cursor-pointer">
+          🧥 Wardrobe
+        </button>
+        <button id="btn-zones" type="button"
+          class="text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-slate-200 font-medium hover:opacity-90 transition cursor-pointer">
+          🎯 UV Zones: OFF
+        </button>
+        <button id="btn-clay-normals" type="button"
+          class="text-xs px-2.5 py-1.5 rounded-lg border border-cyan-400/60 bg-cyan-500/15 text-cyan-200 font-medium hover:opacity-90 transition cursor-pointer">
+          🗿 Normals Proof: OFF
+        </button>
+        <button id="btn-export-custom" type="button"
+          class="text-xs px-2.5 py-1.5 rounded-lg border border-orange-400/80 bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold hover:opacity-90 transition cursor-pointer">
+          📦 Export Custom .glb
+        </button>
+        <a href="./human-pbr-3d.html"
+          class="text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] hover:opacity-90 transition">
+          🧬 Full-Skin Studio
+        </a>
+        <a href="./index.html"
+          class="text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] hover:opacity-90 transition">
+          ← All Demos
+        </a>
+      </div>
+    </header>
+
+    <!-- 1-Tap Grimdark Loadout Presets Bar -->
+    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 whitespace-nowrap" role="tablist" aria-label="Grimdark Loadout Presets">
+      <span class="text-[11px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)] pr-1 shrink-0">Presets:</span>
+      <button type="button" data-preset="urban" class="preset-btn text-xs px-3 py-1.5 rounded-lg border border-orange-400/80 bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold cursor-pointer">
+        🏙 Urban Digi-Camo Trousers
+      </button>
+      <button type="button" data-preset="base" class="preset-btn text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium hover:opacity-90 cursor-pointer">
+        🪖 Spec-Ops Base
+      </button>
+      <button type="button" data-preset="desert" class="preset-btn text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium hover:opacity-90 cursor-pointer">
+        🏜 Wasteland Tiger-Stripe
+      </button>
+      <button type="button" data-preset="inquisitor" class="preset-btn text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium hover:opacity-90 cursor-pointer">
+        🩸 Inquisitor Blood-Steel Exo
+      </button>
+      <button type="button" id="btn-random" class="text-xs px-3 py-1.5 rounded-lg border border-amber-400/50 bg-amber-500/15 text-amber-200 font-medium hover:opacity-90 cursor-pointer">
+        🎲 Randomize Parts
+      </button>
+    </div>
+
+    <!-- Main Stage + Modular Wardrobe Customizer -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 items-start">
+
+      <!-- 3D Viewport -->
+      <div class="lg:col-span-7 xl:col-span-8 relative rounded-2xl border border-[var(--border)] bg-[#06070b] overflow-hidden shadow-2xl">
+        <div id="stage-wrap" class="relative w-full h-[64vh] min-h-[430px] max-h-[760px]">
+          <canvas id="gl-canvas"></canvas>
+
+          <!-- Loading Overlay -->
+          <div id="loading-overlay" class="absolute inset-0 flex flex-col items-center justify-center bg-[#07080d]/92 z-30 transition-opacity duration-300">
+            <div class="w-9 h-9 rounded-full border-2 border-orange-400/30 border-t-orange-400 animate-spin mb-3"></div>
+            <p id="loading-msg" class="text-xs font-medium text-orange-200 tracking-wide">Loading 28k-tri Grimdark Michelle &amp; Discrete UV Zone Masks…</p>
+          </div>
+
+          <!-- Top-Left Live Loadout HUD -->
+          <div class="absolute top-2.5 left-2.5 z-10 flex flex-wrap items-center gap-1.5 pointer-events-none max-w-[56%]">
+            <span id="hud-loadout" class="text-[11px] px-2 py-0.5 rounded-md bg-[#0c0e16]/88 border border-orange-400/45 text-orange-200 font-semibold backdrop-blur">
+              TROUSERS: URBAN DIGI-CAMO · VEST: OLIVE SPEC-OPS
+            </span>
+            <span id="hud-perf" class="text-[11px] px-2 py-0.5 rounded-md bg-[#0c0e16]/82 border border-[var(--border)] text-slate-300 backdrop-blur">
+              5-Map Composite Ready
+            </span>
+          </div>
+
+          <!-- Top-Right 1-Tap Camera Focus Pills -->
+          <div class="absolute top-2.5 right-2.5 z-10 flex flex-col sm:flex-row gap-1">
+            <button type="button" data-cam="full" class="cam-btn text-[11px] px-2 py-1 rounded-md bg-orange-500/25 border border-orange-400/70 text-orange-100 font-medium backdrop-blur cursor-pointer">Full</button>
+            <button type="button" data-cam="trousers" class="cam-btn text-[11px] px-2 py-1 rounded-md bg-[#0c0e16]/85 border border-[var(--border)] text-slate-300 hover:text-white backdrop-blur cursor-pointer">Trousers</button>
+            <button type="button" data-cam="vest" class="cam-btn text-[11px] px-2 py-1 rounded-md bg-[#0c0e16]/85 border border-[var(--border)] text-slate-300 hover:text-white backdrop-blur cursor-pointer">Vest</button>
+            <button type="button" data-cam="boots" class="cam-btn text-[11px] px-2 py-1 rounded-md bg-[#0c0e16]/85 border border-[var(--border)] text-slate-300 hover:text-white backdrop-blur cursor-pointer">Boots</button>
+            <button type="button" data-cam="back" class="cam-btn text-[11px] px-2 py-1 rounded-md bg-[#0c0e16]/85 border border-[var(--border)] text-slate-300 hover:text-white backdrop-blur cursor-pointer">Back</button>
+          </div>
+
+          <!-- Bottom-Left Animation & Light Controls -->
+          <div class="absolute bottom-2.5 left-2.5 z-10 flex items-center gap-1.5 flex-wrap">
+            <button type="button" data-pose="hero" class="pose-btn text-[11px] px-2.5 py-1 rounded-lg bg-orange-500/25 border border-orange-400/70 text-orange-100 font-semibold backdrop-blur cursor-pointer">🧍 Hero Idle</button>
+            <button type="button" data-pose="dance" class="pose-btn text-[11px] px-2.5 py-1 rounded-lg bg-[#0c0e16]/85 border border-[var(--border)] text-slate-300 hover:text-white backdrop-blur cursor-pointer">💃 SambaDance</button>
+            <button type="button" data-pose="tpose" class="pose-btn text-[11px] px-2.5 py-1 rounded-lg bg-[#0c0e16]/85 border border-[var(--border)] text-slate-300 hover:text-white backdrop-blur cursor-pointer">✝ T-Pose</button>
+            <button type="button" id="btn-light-orbit" class="text-[11px] px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400/60 text-amber-200 font-medium backdrop-blur cursor-pointer">💡 Light: ON</button>
+            <button type="button" id="btn-spin" class="text-[11px] px-2.5 py-1 rounded-lg bg-[#0c0e16]/85 border border-[var(--border)] text-slate-300 hover:text-white backdrop-blur cursor-pointer">⟳ Spin: OFF</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Sidebar / Mobile Drawer: Modular Outfit Slots -->
+      <aside id="wardrobe-sidebar" class="hidden lg:block lg:col-span-5 xl:col-span-4 space-y-3">
+
+        <!-- Slot 1: TROUSERS (Primary Focus!) -->
+        <section class="rounded-2xl border border-orange-500/40 bg-[var(--card)] p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
+              <h2 class="text-xs font-semibold uppercase tracking-wider text-orange-300">1. Trousers (Zone 1)</h2>
+            </div>
+            <button type="button" data-cam="trousers" class="cam-focus-mini text-[11px] text-cyan-300 hover:underline cursor-pointer">Focus Legs →</button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-1.5" data-slot="trousers">
+            <button type="button" data-slot="trousers" data-val="grim_camo" class="part-btn text-left text-xs px-2.5 py-2 rounded-xl border border-orange-400 bg-orange-500/20 text-orange-100 font-semibold cursor-pointer">
+              <div>Urban Digi-Camo</div>
+              <div class="text-[10px] opacity-75 font-normal">Coyote straps &amp; steel knees</div>
+            </button>
+            <button type="button" data-slot="trousers" data-val="grimdark" class="part-btn text-left text-xs px-2.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--secondary)] text-slate-200 font-medium hover:border-slate-500 cursor-pointer">
+              <div>Ballistic Charcoal</div>
+              <div class="text-[10px] opacity-70 font-normal">Grimdark spec-ops base</div>
+            </button>
+            <button type="button" data-slot="trousers" data-val="grim_desert" class="part-btn text-left text-xs px-2.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--secondary)] text-slate-200 font-medium hover:border-slate-500 cursor-pointer">
+              <div>Wasteland Tiger</div>
+              <div class="text-[10px] opacity-70 font-normal">Desert stripe &amp; leather</div>
+            </button>
+            <button type="button" data-slot="trousers" data-val="grim_exo" class="part-btn text-left text-xs px-2.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--secondary)] text-slate-200 font-medium hover:border-slate-500 cursor-pointer">
+              <div>Blood-Steel Exo</div>
+              <div class="text-[10px] opacity-70 font-normal">Crimson plates &amp; LED knees</div>
+            </button>
+            <button type="button" data-slot="trousers" data-val="cyber" class="part-btn col-span-2 text-left text-xs px-2.5 py-1.5 rounded-xl border border-[var(--border)] bg-[var(--secondary)] text-slate-200 font-medium hover:border-slate-500 cursor-pointer flex items-center justify-between">
+              <span>Titanium Cyber-Cargo (Cross-Kit)</span>
+              <span class="text-[10px] text-cyan-300 font-mono">CYAN LED</span>
+            </button>
+          </div>
+
+          <!-- Micro-Customize Trousers: Dye Wash + Cuff Grime + Relief -->
+          <div class="pt-2 border-t border-[var(--border)] space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] text-slate-300 font-medium">Trouser Fabric Dye Wash</span>
+              <span id="val-dye" class="text-[11px] font-mono text-orange-300">Original</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-dye="none" class="dye-btn text-[11px] px-2 py-1 rounded-lg border border-orange-400 bg-orange-500/20 text-orange-100 font-medium cursor-pointer">Original</button>
+              <button type="button" data-dye="olive" class="dye-btn text-[11px] px-2 py-1 rounded-lg border border-[var(--border)] bg-[#2c3324] text-lime-200 cursor-pointer">Olive</button>
+              <button type="button" data-dye="crimson" class="dye-btn text-[11px] px-2 py-1 rounded-lg border border-[var(--border)] bg-[#3d1c1e] text-rose-200 cursor-pointer">Blood Rust</button>
+              <button type="button" data-dye="slate" class="dye-btn text-[11px] px-2 py-1 rounded-lg border border-[var(--border)] bg-[#1e293b] text-sky-200 cursor-pointer">Night Ops</button>
+              <button type="button" data-dye="ochre" class="dye-btn text-[11px] px-2 py-1 rounded-lg border border-[var(--border)] bg-[#3f311c] text-amber-200 cursor-pointer">Sand</button>
+              <button type="button" data-dye="pitch" class="dye-btn text-[11px] px-2 py-1 rounded-lg border border-[var(--border)] bg-[#121318] text-slate-300 cursor-pointer">Stealth Black</button>
+            </div>
+
+            <div class="space-y-1.5 text-xs pt-1">
+              <div>
+                <div class="flex justify-between mb-0.5">
+                  <span class="text-slate-300">Trouser Cuff Mud &amp; Grime</span>
+                  <span id="val-grime" class="font-mono text-[var(--code-foreground)]">20%</span>
+                </div>
+                <input id="sl-grime" type="range" min="0" max="100" step="5" value="20" class="w-full accent-orange-400 h-1.5" />
+              </div>
+              <div>
+                <div class="flex justify-between mb-0.5">
+                  <span class="text-slate-300">3D Normal Relief &amp; Steep POM</span>
+                  <span id="val-relief" class="font-mono text-cyan-300">1.55</span>
+                </div>
+                <input id="sl-relief" type="range" min="0" max="2.5" step="0.05" value="1.55" class="w-full accent-cyan-400 h-1.5" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Slot 2, 3, 4: Vest, Boots, Comm-Pods -->
+        <section class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-3.5 space-y-3">
+          <!-- Vest & Gauntlets -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-lime-400"></span>
+                <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-200">2. Vest &amp; Gauntlets (Zone 2)</h2>
+              </div>
+              <button type="button" data-cam="vest" class="cam-focus-mini text-[11px] text-slate-400 hover:text-white cursor-pointer">Focus →</button>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-slot="vest" data-val="grimdark" class="part-btn text-[11px] px-2.5 py-1.5 rounded-lg border border-orange-400 bg-orange-500/20 text-orange-100 font-semibold cursor-pointer">Olive Spec-Ops</button>
+              <button type="button" data-slot="vest" data-val="grim_obsidian" class="part-btn text-[11px] px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-slate-300 cursor-pointer">Obsidian Crimson Plate</button>
+              <button type="button" data-slot="vest" data-val="cyber" class="part-btn text-[11px] px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-slate-300 cursor-pointer">Titanium Cyber-Rig</button>
+              <button type="button" data-slot="vest" data-val="kintsugi" class="part-btn text-[11px] px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-slate-300 cursor-pointer">Porcelain Gold</button>
+            </div>
+          </div>
+
+          <!-- Combat Boots -->
+          <div class="space-y-1.5 pt-2 border-t border-[var(--border)]">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-orange-400"></span>
+                <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-200">3. Combat Boots (Zone 3)</h2>
+              </div>
+              <button type="button" data-cam="boots" class="cam-focus-mini text-[11px] text-slate-400 hover:text-white cursor-pointer">Focus →</button>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-slot="boots" data-val="grimdark" class="part-btn text-[11px] px-2.5 py-1.5 rounded-lg border border-orange-400 bg-orange-500/20 text-orange-100 font-semibold cursor-pointer">Muddy Spec-Ops</button>
+              <button type="button" data-slot="boots" data-val="grim_exo" class="part-btn text-[11px] px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-slate-300 cursor-pointer">Blood-Steel Exo</button>
+              <button type="button" data-slot="boots" data-val="grim_desert" class="part-btn text-[11px] px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-slate-300 cursor-pointer">Desert Dust</button>
+              <button type="button" data-slot="boots" data-val="cyber" class="part-btn text-[11px] px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-slate-300 cursor-pointer">Cyber Cyan Treads</button>
+            </div>
+          </div>
+
+          <!-- Comm-Pods & Headgear -->
+          <div class="space-y-1.5 pt-2 border-t border-[var(--border)]">
+            <div class="flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-fuchsia-400"></span>
+              <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-200">4. Hair Comm-Pods (Zone 4)</h2>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-slot="pods" data-val="grimdark" class="part-btn text-[11px] px-2.5 py-1.5 rounded-lg border border-orange-400 bg-orange-500/20 text-orange-100 font-semibold cursor-pointer">Carbon Tactical</button>
+              <button type="button" data-slot="pods" data-val="grim_obsidian" class="part-btn text-[11px] px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-slate-300 cursor-pointer">Crimson Sensor</button>
+              <button type="button" data-slot="pods" data-val="cyber" class="part-btn text-[11px] px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-slate-300 cursor-pointer">Cyan Synth-Pods</button>
+              <button type="button" data-slot="pods" data-val="kintsugi" class="part-btn text-[11px] px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-slate-300 cursor-pointer">Obsidian Gold</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Live Composited 1024² UV Atlas Preview -->
+        <section class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-3.5 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-200">Live Composited 1024² UV</h2>
+            <div class="flex gap-1">
+              <button type="button" data-prev="albedo" class="prev-btn text-[10px] px-2 py-0.5 rounded bg-orange-500/25 border border-orange-400/70 text-orange-100 font-medium cursor-pointer">Albedo</button>
+              <button type="button" data-prev="normal" class="prev-btn text-[10px] px-2 py-0.5 rounded bg-[var(--secondary)] border border-[var(--border)] text-slate-300 cursor-pointer">Normal</button>
+              <button type="button" data-prev="orm" class="prev-btn text-[10px] px-2 py-0.5 rounded bg-[var(--secondary)] border border-[var(--border)] text-slate-300 cursor-pointer">ORM</button>
+              <button type="button" data-prev="zones" class="prev-btn text-[10px] px-2 py-0.5 rounded bg-[var(--secondary)] border border-[var(--border)] text-slate-300 cursor-pointer">Zones</button>
+            </div>
+          </div>
+          <div class="rounded-xl overflow-hidden border border-[var(--border)] bg-[#06080e] aspect-square">
+            <canvas id="preview-canvas" width="256" height="256" class="w-full h-full object-contain"></canvas>
+          </div>
+        </section>
+
+      </aside>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+    import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+    import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+    import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+    import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+    const TEX_SIZE = 1024;
+    const canvas = document.getElementById('gl-canvas');
+    const stageWrap = document.getElementById('stage-wrap');
+    const loadingOverlay = document.getElementById('loading-overlay');
+    const loadingMsg = document.getElementById('loading-msg');
+
+    // Renderer & Scene
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x07080d);
+    scene.fog = new THREE.FogExp2(0x07080d, 0.085);
+
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environmentIntensity = 0.72;
+
+    const camera = new THREE.PerspectiveCamera(36, 1, 0.05, 40);
+    camera.position.set(0.50, 1.02, 2.58);
+
+    const controls = new OrbitControls(camera, canvas);
+    controls.target.set(0, 0.84, 0);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.minDistance = 0.55;
+    controls.maxDistance = 5.4;
+    controls.maxPolarAngle = Math.PI * 0.56;
+    controls.update();
+
+    const composer = new EffectComposer(renderer);
+    composer.addPass(new RenderPass(scene, camera));
+    const bloomPass = new UnrealBloomPass(new THREE.Vector2(800, 600), 0.30, 0.42, 0.88);
+    composer.addPass(bloomPass);
+    composer.addPass(new OutputPass());
+
+    // Grimdark Industrial Pedestal
+    const pedestal = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.94, 1.04, 0.07, 64),
+      new THREE.MeshStandardMaterial({ color: 0x13161f, metalness: 0.62, roughness: 0.42 })
+    );
+    pedestal.position.y = -0.035;
+    pedestal.receiveShadow = true;
+    scene.add(pedestal);
+
+    const ringMesh = new THREE.Mesh(
+      new THREE.RingGeometry(0.90, 0.94, 64),
+      new THREE.MeshBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.45, side: THREE.DoubleSide })
+    );
+    ringMesh.rotation.x = -Math.PI / 2;
+    ringMesh.position.y = 0.002;
+    scene.add(ringMesh);
+
+    const floorGrid = new THREE.GridHelper(10, 24, 0x3b2316, 0x131620);
+    floorGrid.position.y = -0.07;
+    scene.add(floorGrid);
+
+    // Studio Raking Lighting
+    scene.add(new THREE.HemisphereLight(0xe2e8f0, 0x131620, 0.45));
+    const keyLight = new THREE.DirectionalLight(0xfff1dc, 2.85);
+    keyLight.position.set(2.2, 2.1, 2.3);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(1024, 1024);
+    keyLight.shadow.bias = -0.0005;
+    scene.add(keyLight);
+
+    const lightOrb = new THREE.Mesh(
+      new THREE.SphereGeometry(0.036, 14, 14),
+      new THREE.MeshBasicMaterial({ color: 0xfdba74 })
+    );
+    scene.add(lightOrb);
+
+    const rimLight = new THREE.DirectionalLight(0xf97316, 1.25);
+    rimLight.position.set(-2.2, 1.7, -2.1);
+    scene.add(rimLight);
+
+    const fillLight = new THREE.DirectionalLight(0x94a3b8, 0.62);
+    fillLight.position.set(-1.8, 0.9, 1.6);
+    scene.add(fillLight);
+
+    // 5 Persistent 1024x1024 Offscreen Canvases for Live Sub-Part Compositing
+    function makeOffscreen() {
+      const c = document.createElement('canvas');
+      c.width = TEX_SIZE;
+      c.height = TEX_SIZE;
+      return { c, ctx: c.getContext('2d', { willReadFrequently: true }) };
+    }
+    const comp = {
+      albedo:   makeOffscreen(),
+      normal:   makeOffscreen(),
+      height:   makeOffscreen(),
+      orm:      makeOffscreen(),
+      emissive: makeOffscreen(),
+    };
+    const compImgData = {
+      albedo:   comp.albedo.ctx.createImageData(TEX_SIZE, TEX_SIZE),
+      normal:   comp.normal.ctx.createImageData(TEX_SIZE, TEX_SIZE),
+      height:   comp.height.ctx.createImageData(TEX_SIZE, TEX_SIZE),
+      orm:      comp.orm.ctx.createImageData(TEX_SIZE, TEX_SIZE),
+      emissive: comp.emissive.ctx.createImageData(TEX_SIZE, TEX_SIZE),
+    };
+
+    function makeCanvasTex(off, isColor) {
+      const t = new THREE.CanvasTexture(off.c);
+      t.flipY = false;
+      t.wrapS = THREE.RepeatWrapping;
+      t.wrapT = THREE.RepeatWrapping;
+      t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+      t.colorSpace = isColor ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+      return t;
+    }
+    const liveTex = {
+      albedo:   makeCanvasTex(comp.albedo, true),
+      normal:   makeCanvasTex(comp.normal, false),
+      height:   makeCanvasTex(comp.height, false),
+      orm:      makeCanvasTex(comp.orm, false),
+      emissive: makeCanvasTex(comp.emissive, true),
+    };
+
+    // Custom Steep POM Material
+    const sharedUniforms = {
+      uHeightMap: { value: liveTex.height },
+      uPomScale: { value: 0.022 },
+      uReliefOn: { value: 1.0 },
+    };
+
+    function createPomMaterial() {
+      const mat = new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        map: liveTex.albedo,
+        normalMap: liveTex.normal,
+        normalScale: new THREE.Vector2(1.55, 1.55),
+        roughnessMap: liveTex.orm,
+        metalnessMap: liveTex.orm,
+        aoMap: liveTex.orm,
+        aoMapIntensity: 0.95,
+        emissiveMap: liveTex.emissive,
+        emissive: new THREE.Color(0xff6b42),
+        emissiveIntensity: 1.45,
+        roughness: 1.0,
+        metalness: 1.0,
+        side: THREE.DoubleSide,
+      });
+
+      mat.onBeforeCompile = (shader) => {
+        shader.uniforms.uHeightMap = sharedUniforms.uHeightMap;
+        shader.uniforms.uPomScale = sharedUniforms.uPomScale;
+        shader.uniforms.uReliefOn = sharedUniforms.uReliefOn;
+
+        shader.vertexShader = shader.vertexShader
+          .replace('#include <common>', `
+            #include <common>
+            varying vec3 vPomViewPos;
+            varying vec2 vPomUv;
+          `)
+          .replace('#include <uv_vertex>', `
+            #include <uv_vertex>
+            vPomUv = uv;
+          `)
+          .replace('#include <project_vertex>', `
+            #include <project_vertex>
+            vPomViewPos = -mvPosition.xyz;
+          `);
+
+        shader.fragmentShader = shader.fragmentShader
+          .replace('#include <common>', `
+            #include <common>
+            uniform sampler2D uHeightMap;
+            uniform float uPomScale;
+            uniform float uReliefOn;
+            varying vec3 vPomViewPos;
+            varying vec2 vPomUv;
+
+            vec2 calcSteepPomUv(vec2 baseUv, vec3 viewDir) {
+              if (uReliefOn < 0.5 || uPomScale < 0.0005) return baseUv;
+              vec3 q0 = dFdx(vPomViewPos);
+              vec3 q1 = dFdy(vPomViewPos);
+              vec2 st0 = dFdx(baseUv);
+              vec2 st1 = dFdy(baseUv);
+              float det = st0.x * st1.y - st1.x * st0.y;
+              if (abs(det) < 1e-7) return baseUv;
+              vec3 S = normalize((q0 * st1.y - q1 * st0.y) / det);
+              vec3 T = normalize((-q0 * st1.x + q1 * st0.x) / det);
+              vec3 N = normalize(cross(S, T));
+              vec3 vTan = normalize(vec3(dot(viewDir, S), dot(viewDir, T), max(0.32, abs(dot(viewDir, N)))));
+              const int STEPS = 6;
+              float layerDepth = 1.0 / float(STEPS);
+              float curLayer = 0.0;
+              vec2 deltaUv = (vTan.xy / max(0.42, vTan.z)) * uPomScale / float(STEPS);
+              vec2 curUv = baseUv;
+              float curH = 1.0 - texture2D(uHeightMap, curUv).r;
+              for (int i = 0; i < STEPS; i++) {
+                if (curLayer >= curH) break;
+                curUv -= deltaUv;
+                curH = 1.0 - texture2D(uHeightMap, curUv).r;
+                curLayer += layerDepth;
+              }
+              vec2 prevUv = curUv + deltaUv;
+              float afterD = curH - curLayer;
+              float beforeD = (1.0 - texture2D(uHeightMap, prevUv).r) - (curLayer - layerDepth);
+              float weight = clamp(afterD / (afterD - beforeD + 1e-5), 0.0, 1.0);
+              return mix(curUv, prevUv, weight);
+            }
+          `)
+          .replace('#include <map_fragment>', `
+            vec2 pUv = calcSteepPomUv(vPomUv, normalize(vPomViewPos));
+            #ifdef USE_MAP
+              diffuseColor *= texture2D(map, pUv);
+            #endif
+          `)
+          .replace('#include <roughnessmap_fragment>', `
+            float roughnessFactor = roughness;
+            #ifdef USE_ROUGHNESSMAP
+              roughnessFactor *= texture2D(roughnessMap, pUv).g;
+            #endif
+          `)
+          .replace('#include <metalnessmap_fragment>', `
+            float metalnessFactor = metalness;
+            #ifdef USE_METALNESSMAP
+              metalnessFactor *= texture2D(metalnessMap, pUv).b;
+            #endif
+          `)
+          .replace('#include <normal_fragment_maps>', `
+            #ifdef USE_NORMALMAP_TANGENTSPACE
+              if (uReliefOn > 0.5) {
+                vec3 mapN = texture2D(normalMap, pUv).xyz * 2.0 - 1.0;
+                mapN.xy *= normalScale;
+                normal = normalize(tbn * mapN);
+              }
+            #endif
+          `)
+          .replace('#include <aomap_fragment>', `
+            #ifdef USE_AOMAP
+              float ambientOcclusion = (texture2D(aoMap, pUv).r - 1.0) * aoMapIntensity + 1.0;
+              reflectedLight.indirectDiffuse *= ambientOcclusion;
+              #if defined(USE_ENVMAP) && defined(STANDARD)
+                float dotNV = saturate(dot(geometryNormal, geometryViewDir));
+                reflectedLight.indirectSpecular *= computeSpecularOcclusion(dotNV, ambientOcclusion, material.roughness);
+              #endif
+            #endif
+          `)
+          .replace('#include <emissivemap_fragment>', `
+            #ifdef USE_EMISSIVEMAP
+              totalEmissiveRadiance *= texture2D(emissiveMap, pUv).rgb;
+            #endif
+          `);
+      };
+      return mat;
+    }
+
+    // Load 1024x1024 images into raw Uint8ClampedArrays
+    const scratchCanvas = document.createElement('canvas');
+    scratchCanvas.width = TEX_SIZE;
+    scratchCanvas.height = TEX_SIZE;
+    const scratchCtx = scratchCanvas.getContext('2d', { willReadFrequently: true });
+
+    function loadPixels(url) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          scratchCtx.clearRect(0, 0, TEX_SIZE, TEX_SIZE);
+          scratchCtx.drawImage(img, 0, 0, TEX_SIZE, TEX_SIZE);
+          resolve(new Uint8ClampedArray(scratchCtx.getImageData(0, 0, TEX_SIZE, TEX_SIZE).data));
+        };
+        img.onerror = reject;
+        img.src = url;
+      });
+    }
+
+    const packCache = {};
+    async function loadPack(key) {
+      if (packCache[key]) return packCache[key];
+      const base = `./assets/human_pbr/${key}`;
+      const [albedo, normal, height, orm, emissive] = await Promise.all([
+        loadPixels(`${base}_albedo.jpg`),
+        loadPixels(`${base}_normal.png`),
+        loadPixels(`${base}_height.jpg`),
+        loadPixels(`${base}_orm.png`),
+        loadPixels(`${base}_emissive.jpg`),
+      ]);
+      packCache[key] = { albedo, normal, height, orm, emissive };
+      return packCache[key];
+    }
+
+    let zoneMap = null; // Uint8Array(1024*1024) values 0..4
+    let rawGlbBuffer = null; // cached for instant Custom GLB export!
+
+    // Loadout State
+    const loadout = {
+      trousers: 'grim_camo',
+      vest:     'grimdark',
+      boots:    'grimdark',
+      pods:     'grimdark',
+      dye:      'none',
+      grime:    20,
+    };
+
+    const DYE_RGB = {
+      none:    null,
+      olive:   [0.78, 0.88, 0.62],
+      crimson: [1.18, 0.68, 0.65],
+      slate:   [0.72, 0.84, 1.05],
+      ochre:   [1.16, 0.98, 0.68],
+      pitch:   [0.42, 0.44, 0.48],
+    };
+    const ZONE_COLORS = [
+      [180, 185, 195], // 0: Face / Skin
+      [34, 211, 238],  // 1: Trousers
+      [163, 230, 53],  // 2: Vest & Arms
+      [249, 115, 22],  // 3: Boots
+      [217, 70, 239],  // 4: Comm-Pods
+    ];
+    const LABEL_MAP = {
+      grimdark: 'SPEC-OPS BASE',
+      grim_camo: 'URBAN DIGI-CAMO',
+      grim_desert: 'WASTELAND TIGER',
+      grim_exo: 'BLOOD-STEEL EXO',
+      grim_obsidian: 'OBSIDIAN CRIMSON',
+      cyber: 'CYBER TITANIUM',
+      kintsugi: 'PORCELAIN GOLD',
+    };
+
+    let showZones = false;
+    let clayNormalsProof = false;
+    let previewTab = 'albedo';
+    let mainMat = null;
+    let modelRoot = null;
+    let mixer = null;
+    let actions = {};
+    let bones = {};
+    let restQuats = {};
+    let currentPose = 'hero';
+    let lightOrbit = true;
+    let lightAngleDeg = 46;
+    let turntable = false;
+
+    const previewCanvas = document.getElementById('preview-canvas');
+    const previewCtx = previewCanvas.getContext('2d');
+
+    function updatePreviewCanvas() {
+      previewCtx.clearRect(0, 0, 256, 256);
+      if (previewTab === 'zones' && zoneMap) {
+        const imgd = previewCtx.createImageData(256, 256);
+        const d = imgd.data;
+        const a = compImgData.albedo.data;
+        for (let y = 0; y < 256; y++) {
+          for (let x = 0; x < 256; x++) {
+            const si = (y * 4) * TEX_SIZE + (x * 4);
+            const zc = ZONE_COLORS[zoneMap[si]] || ZONE_COLORS[0];
+            const di = (y * 256 + x) * 4;
+            d[di]     = (a[si*4]   * 0.45 + zc[0] * 0.55) | 0;
+            d[di + 1] = (a[si*4+1] * 0.45 + zc[1] * 0.55) | 0;
+            d[di + 2] = (a[si*4+2] * 0.45 + zc[2] * 0.55) | 0;
+            d[di + 3] = 255;
+          }
+        }
+        previewCtx.putImageData(imgd, 0, 0);
+      } else {
+        const src = comp[previewTab]?.c || comp.albedo.c;
+        previewCtx.drawImage(src, 0, 0, 256, 256);
+      }
+    }
+
+    async function rebuildComposite() {
+      if (!zoneMap) return;
+      const t0 = performance.now();
+      const needed = Array.from(new Set(['grimdark', loadout.trousers, loadout.vest, loadout.boots, loadout.pods]));
+      await Promise.all(needed.map(loadPack));
+
+      const p0 = packCache.grimdark;
+      const p1 = packCache[loadout.trousers];
+      const p2 = packCache[loadout.vest];
+      const p3 = packCache[loadout.boots];
+      const p4 = packCache[loadout.pods];
+      const packs = [p0, p1, p2, p3, p4];
+
+      const dstA = compImgData.albedo.data;
+      const dstN = compImgData.normal.data;
+      const dstH = compImgData.height.data;
+      const dstO = compImgData.orm.data;
+      const dstE = compImgData.emissive.data;
+
+      const dye = DYE_RGB[loadout.dye];
+      const grimeAmt = loadout.grime / 100.0;
+      const totalPx = TEX_SIZE * TEX_SIZE;
+
+      for (let i = 0; i < totalPx; i++) {
+        const z = zoneMap[i];
+        const pk = packs[z];
+        const o = i << 2;
+
+        let r = pk.albedo[o];
+        let g = pk.albedo[o + 1];
+        let b = pk.albedo[o + 2];
+
+        let oa = pk.orm[o];
+        let or = pk.orm[o + 1];
+        let om = pk.orm[o + 2];
+
+        // Per-Part Micro-Customizer: Trouser Dye Wash & Cuff Mud/Grime ONLY on Zone 1 (Trousers)!
+        if (z === 1) {
+          if (dye) {
+            r = Math.min(255, (r * dye[0]) | 0);
+            g = Math.min(255, (g * dye[1]) | 0);
+            b = Math.min(255, (b * dye[2]) | 0);
+          }
+          if (grimeAmt > 0.01) {
+            // Trouser UV legs run vertically toward bottom of UV (y near 820..1020)
+            const py = i >> 10;
+            const px = i & 1023;
+            const cuffFactor = Math.max(0, Math.min(1, (py - 740) / 255));
+            const noise = (((px * 73 + py * 139) ^ (px * 19 - py * 37)) & 255) / 255.0;
+            const mud = Math.min(0.82, grimeAmt * (0.14 + cuffFactor * 0.78) * (0.55 + noise * 0.65));
+            const invM = 1.0 - mud;
+            r = (r * invM + 48 * mud) | 0;
+            g = (g * invM + 39 * mud) | 0;
+            b = (b * invM + 30 * mud) | 0;
+            // Grime increases roughness & lowers metalness
+            or = Math.min(248, (or + mud * 110) | 0);
+            om = Math.max(8, (om * (1.0 - mud * 0.75)) | 0);
+          }
+        }
+
+        if (showZones) {
+          const zc = ZONE_COLORS[z];
+          r = (r * 0.45 + zc[0] * 0.55) | 0;
+          g = (g * 0.45 + zc[1] * 0.55) | 0;
+          b = (b * 0.45 + zc[2] * 0.55) | 0;
+        }
+
+        dstA[o] = r; dstA[o+1] = g; dstA[o+2] = b; dstA[o+3] = 255;
+        dstN[o] = pk.normal[o];   dstN[o+1] = pk.normal[o+1];   dstN[o+2] = pk.normal[o+2];   dstN[o+3] = 255;
+        dstH[o] = pk.height[o];   dstH[o+1] = pk.height[o+1];   dstH[o+2] = pk.height[o+2];   dstH[o+3] = 255;
+        dstO[o] = oa;             dstO[o+1] = or;               dstO[o+2] = om;               dstO[o+3] = 255;
+        dstE[o] = pk.emissive[o]; dstE[o+1] = pk.emissive[o+1]; dstE[o+2] = pk.emissive[o+2]; dstE[o+3] = 255;
+      }
+
+      comp.albedo.ctx.putImageData(compImgData.albedo, 0, 0);
+      comp.normal.ctx.putImageData(compImgData.normal, 0, 0);
+      comp.height.ctx.putImageData(compImgData.height, 0, 0);
+      comp.orm.ctx.putImageData(compImgData.orm, 0, 0);
+      comp.emissive.ctx.putImageData(compImgData.emissive, 0, 0);
+
+      liveTex.albedo.needsUpdate = true;
+      liveTex.normal.needsUpdate = true;
+      liveTex.height.needsUpdate = true;
+      liveTex.orm.needsUpdate = true;
+      liveTex.emissive.needsUpdate = true;
+
+      // Emissive tint adapts if cyber cyan parts are active
+      if (mainMat && !clayNormalsProof) {
+        const hasCyan = (loadout.trousers === 'cyber' || loadout.vest === 'cyber' || loadout.boots === 'cyber' || loadout.pods === 'cyber');
+        mainMat.emissive.setHex(hasCyan ? 0xffffff : 0xff7048);
+      }
+
+      const ms = Math.round(performance.now() - t0);
+      document.getElementById('hud-loadout').textContent =
+        `TROUSERS: ${LABEL_MAP[loadout.trousers]} · VEST: ${LABEL_MAP[loadout.vest]}`;
+      document.getElementById('hud-perf').textContent = `5-Map 1024² Composite (${ms} ms)`;
+      updatePreviewCanvas();
+      syncSlotButtons();
+    }
+
+    function syncSlotButtons() {
+      document.querySelectorAll('.part-btn').forEach((btn) => {
+        const slot = btn.dataset.slot;
+        const val = btn.dataset.val;
+        const active = loadout[slot] === val;
+        if (slot === 'trousers' && val !== 'cyber') {
+          btn.className = active
+            ? 'part-btn text-left text-xs px-2.5 py-2 rounded-xl border border-orange-400 bg-orange-500/20 text-orange-100 font-semibold cursor-pointer'
+            : 'part-btn text-left text-xs px-2.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--secondary)] text-slate-200 font-medium hover:border-slate-500 cursor-pointer';
+        } else if (slot === 'trousers' && val === 'cyber') {
+          btn.className = active
+            ? 'part-btn col-span-2 text-left text-xs px-2.5 py-1.5 rounded-xl border border-cyan-400 bg-cyan-500/20 text-cyan-100 font-semibold cursor-pointer flex items-center justify-between'
+            : 'part-btn col-span-2 text-left text-xs px-2.5 py-1.5 rounded-xl border border-[var(--border)] bg-[var(--secondary)] text-slate-200 font-medium hover:border-slate-500 cursor-pointer flex items-center justify-between';
+        } else {
+          btn.className = active
+            ? 'part-btn text-[11px] px-2.5 py-1.5 rounded-lg border border-orange-400 bg-orange-500/20 text-orange-100 font-semibold cursor-pointer'
+            : 'part-btn text-[11px] px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-slate-300 cursor-pointer';
+        }
+      });
+    }
+
+    // Client-side Full-PBR Custom GLB Patcher (replaces the 4 embedded textures in rawGlbBuffer with user's exact composite!)
+    async function canvasToBytes(c, mime, q) {
+      return new Promise((resolve) => {
+        c.toBlob(async (blob) => resolve(new Uint8Array(await blob.arrayBuffer())), mime, q);
+      });
+    }
+
+    async function exportCustomGlb() {
+      if (!rawGlbBuffer) return;
+      const btn = document.getElementById('btn-export-custom');
+      const prevTxt = btn.textContent;
+      btn.textContent = '⏳ Packing Custom .glb…';
+      try {
+        const dv = new DataView(rawGlbBuffer);
+        const jLen = dv.getUint32(12, true);
+        const gltf = JSON.parse(new TextDecoder().decode(new Uint8Array(rawGlbBuffer, 20, jLen)));
+        const binOff = 20 + jLen + 8;
+        const binLen = dv.getUint32(20 + jLen, true);
+        const oldBin = new Uint8Array(rawGlbBuffer, binOff, binLen);
+
+        // Keep all non-image bufferViews (geometry, skin, 65-bone animations)
+        const imgBvs = new Set((gltf.images || []).map((im) => im.bufferView));
+        const chunks = [];
+        let cursor = 0;
+        const bvMap = {};
+        const newBvs = [];
+
+        function appendBytes(u8) {
+          const pad = (4 - (cursor % 4)) % 4;
+          if (pad) { chunks.push(new Uint8Array(pad)); cursor += pad; }
+          const start = cursor;
+          chunks.push(u8);
+          cursor += u8.byteLength;
+          return start;
+        }
+
+        (gltf.bufferViews || []).forEach((bv, idx) => {
+          if (imgBvs.has(idx)) return;
+          const off = bv.byteOffset || 0;
+          const slice = oldBin.subarray(off, off + bv.byteLength);
+          const newOff = appendBytes(slice);
+          bvMap[idx] = newBvs.length;
+          newBvs.push({ ...bv, buffer: 0, byteOffset: newOff });
+        });
+        (gltf.accessors || []).forEach((acc) => {
+          if (acc.bufferView !== undefined) acc.bufferView = bvMap[acc.bufferView];
+        });
+
+        // Encode the 4 live composited 1024x1024 PBR canvases
+        const [albB, nrmB, ormB, emB] = await Promise.all([
+          canvasToBytes(comp.albedo.c, 'image/jpeg', 0.92),
+          canvasToBytes(comp.normal.c, 'image/png'),
+          canvasToBytes(comp.orm.c, 'image/png'),
+          canvasToBytes(comp.emissive.c, 'image/jpeg', 0.92),
+        ]);
+        const embedded = [
+          { name: 'custom_albedo', mimeType: 'image/jpeg', bytes: albB },
+          { name: 'custom_normal', mimeType: 'image/png',  bytes: nrmB },
+          { name: 'custom_orm',    mimeType: 'image/png',  bytes: ormB },
+          { name: 'custom_emissive', mimeType: 'image/jpeg', bytes: emB },
+        ];
+        gltf.images = [];
+        gltf.textures = [];
+        embedded.forEach((em, idx) => {
+          const off = appendBytes(em.bytes);
+          const bvIdx = newBvs.length;
+          newBvs.push({ buffer: 0, byteOffset: off, byteLength: em.bytes.byteLength });
+          gltf.images.push({ name: em.name, mimeType: em.mimeType, bufferView: bvIdx });
+          gltf.textures.push({ sampler: 0, source: idx });
+        });
+
+        const padEnd = (4 - (cursor % 4)) % 4;
+        if (padEnd) { chunks.push(new Uint8Array(padEnd)); cursor += padEnd; }
+
+        gltf.bufferViews = newBvs;
+        gltf.buffers = [{ byteLength: cursor }];
+        gltf.materials = [{
+          name: `Grimdark_Custom_${loadout.trousers}`,
+          doubleSided: true,
+          pbrMetallicRoughness: {
+            baseColorTexture: { index: 0 },
+            metallicRoughnessTexture: { index: 2 },
+            metallicFactor: 1.0,
+            roughnessFactor: 1.0,
+          },
+          normalTexture: { index: 1, scale: 1.45 },
+          occlusionTexture: { index: 2, strength: 0.92 },
+          emissiveTexture: { index: 3 },
+          emissiveFactor: [1.0, 1.0, 1.0],
+        }];
+
+        let jStr = JSON.stringify(gltf);
+        while (new TextEncoder().encode(jStr).byteLength % 4 !== 0) jStr += ' ';
+        const jBytes = new TextEncoder().encode(jStr);
+        const total = 12 + 8 + jBytes.byteLength + 8 + cursor;
+
+        const out = new Uint8Array(total);
+        const odv = new DataView(out.buffer);
+        out.set([0x67, 0x6c, 0x54, 0x46], 0); // glTF
+        odv.setUint32(4, 2, true);
+        odv.setUint32(8, total, true);
+        odv.setUint32(12, jBytes.byteLength, true);
+        out.set([0x4a, 0x53, 0x4f, 0x4e], 16); // JSON
+        out.set(jBytes, 20);
+        const bHdr = 20 + jBytes.byteLength;
+        odv.setUint32(bHdr, cursor, true);
+        out.set([0x42, 0x49, 0x4e, 0x00], bHdr + 4); // BIN\0
+        let pos = bHdr + 8;
+        chunks.forEach((ch) => { out.set(ch, pos); pos += ch.byteLength; });
+
+        const url = URL.createObjectURL(new Blob([out], { type: 'model/gltf-binary' }));
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `michelle_grimdark_${loadout.trousers}.glb`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+      } finally {
+        btn.textContent = prevTxt;
+      }
+    }
+
+    // Camera Presets
+    let camLerp = null;
+    const CAM_PRESETS = {
+      full:     { pos: new THREE.Vector3(0.50, 1.02, 2.58), tgt: new THREE.Vector3(0, 0.84, 0) },
+      trousers: { pos: new THREE.Vector3(0.42, 0.62, 1.32), tgt: new THREE.Vector3(0, 0.56, 0) },
+      vest:     { pos: new THREE.Vector3(0.28, 1.30, 1.08), tgt: new THREE.Vector3(0, 1.24, 0) },
+      boots:    { pos: new THREE.Vector3(0.36, 0.24, 0.92), tgt: new THREE.Vector3(0, 0.16, 0) },
+      back:     { pos: new THREE.Vector3(-0.50, 1.00, -2.55), tgt: new THREE.Vector3(0, 0.84, 0) },
+    };
+
+    function focusCam(key) {
+      const p = CAM_PRESETS[key];
+      if (!p) return;
+      camLerp = {
+        startPos: camera.position.clone(),
+        startTgt: controls.target.clone(),
+        endPos: p.pos.clone(),
+        endTgt: p.tgt.clone(),
+        t: 0,
+      };
+      document.querySelectorAll('.cam-btn').forEach((b) => {
+        const on = b.dataset.cam === key;
+        b.className = on
+          ? 'cam-btn text-[11px] px-2 py-1 rounded-md bg-orange-500/25 border border-orange-400/70 text-orange-100 font-medium backdrop-blur cursor-pointer'
+          : 'cam-btn text-[11px] px-2 py-1 rounded-md bg-[#0c0e16]/85 border border-[var(--border)] text-slate-300 hover:text-white backdrop-blur cursor-pointer';
+      });
+    }
+
+    function applyPose(poseKey) {
+      currentPose = poseKey;
+      document.querySelectorAll('.pose-btn').forEach((b) => {
+        const on = b.dataset.pose === poseKey;
+        b.className = on
+          ? 'pose-btn text-[11px] px-2.5 py-1 rounded-lg bg-orange-500/25 border border-orange-400/70 text-orange-100 font-semibold backdrop-blur cursor-pointer'
+          : 'pose-btn text-[11px] px-2.5 py-1 rounded-lg bg-[#0c0e16]/85 border border-[var(--border)] text-slate-300 hover:text-white backdrop-blur cursor-pointer';
+      });
+      if (!mixer) return;
+      mixer.stopAllAction();
+      Object.keys(restQuats).forEach((k) => { if (bones[k]) bones[k].quaternion.copy(restQuats[k]); });
+      if (poseKey === 'dance' && actions.SambaDance) {
+        actions.SambaDance.reset().setEffectiveTimeScale(0.75).play();
+      } else if (poseKey === 'tpose' && actions.TPose) {
+        actions.TPose.reset().setEffectiveTimeScale(0).play();
+      }
+    }
+
+    // Boot: load zone mask + base grimdark + urban camo trousers + GLB
+    async function init() {
+      loadingMsg.textContent = 'Loading discrete UV island zone masks & Grimdark PBR packs…';
+      const [zonePx, glbResp] = await Promise.all([
+        loadPixels('./assets/human_pbr/zone_id_1024.png'),
+        fetch('./assets/human_cyber_nb3.glb'),
+        loadPack('grimdark'),
+        loadPack('grim_camo'),
+      ]);
+
+      zoneMap = new Uint8Array(TEX_SIZE * TEX_SIZE);
+      for (let i = 0; i < TEX_SIZE * TEX_SIZE; i++) {
+        zoneMap[i] = Math.min(4, Math.round(zonePx[i << 2] / 50));
+      }
+      rawGlbBuffer = await glbResp.arrayBuffer();
+
+      loadingMsg.textContent = 'Parsing 28,106-tri 65-bone skeleton…';
+      const loader = new GLTFLoader();
+      const gltf = await loader.parseAsync(rawGlbBuffer, './assets/');
+      modelRoot = gltf.scene;
+      let meshObj = null;
+      modelRoot.traverse((obj) => {
+        if (obj.isMesh) {
+          obj.castShadow = true;
+          obj.receiveShadow = true;
+          if (obj.geometry?.attributes?.uv && !obj.geometry.attributes.uv2) {
+            obj.geometry.setAttribute('uv2', obj.geometry.attributes.uv);
+          }
+          meshObj = obj;
+        }
+        if (obj.isBone) {
+          bones[obj.name] = obj;
+          restQuats[obj.name] = obj.quaternion.clone();
+        }
+      });
+
+      const box = new THREE.Box3().setFromObject(modelRoot);
+      modelRoot.scale.setScalar(1.72 / Math.max(0.001, box.max.y - box.min.y));
+      modelRoot.updateMatrixWorld(true);
+      const box2 = new THREE.Box3().setFromObject(modelRoot);
+      modelRoot.position.y -= box2.min.y;
+      scene.add(modelRoot);
+
+      mainMat = createPomMaterial();
+      if (meshObj) meshObj.material = mainMat;
+
+      mixer = new THREE.AnimationMixer(modelRoot);
+      gltf.animations.forEach((clip) => { actions[clip.name] = mixer.clipAction(clip); });
+
+      await rebuildComposite();
+      applyPose('hero');
+
+      // Quietly warm remaining modular packs in background for instant swaps
+      ['grim_desert', 'grim_exo', 'grim_obsidian'].forEach((k) => loadPack(k).catch(() => {}));
+
+      loadingOverlay.style.opacity = '0';
+      setTimeout(() => loadingOverlay.remove(), 320);
+    }
+    init().catch((err) => {
+      loadingMsg.textContent = 'Load failed: ' + (err?.message || err);
+      console.error(err);
+    });
+
+    // Event Wiring
+    document.querySelectorAll('.part-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        loadout[btn.dataset.slot] = btn.dataset.val;
+        rebuildComposite();
+      });
+    });
+
+    const PRESETS = {
+      urban:      { trousers: 'grim_camo',   vest: 'grimdark',      boots: 'grimdark',    pods: 'grimdark',      dye: 'none',  grime: 20 },
+      base:       { trousers: 'grimdark',    vest: 'grimdark',      boots: 'grimdark',    pods: 'grimdark',      dye: 'none',  grime: 0  },
+      desert:     { trousers: 'grim_desert', vest: 'grimdark',      boots: 'grim_desert', pods: 'grimdark',      dye: 'none',  grime: 35 },
+      inquisitor: { trousers: 'grim_exo',    vest: 'grim_obsidian', boots: 'grim_exo',    pods: 'grim_obsidian', dye: 'none',  grime: 10 },
+    };
+    document.querySelectorAll('.preset-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const p = PRESETS[btn.dataset.preset];
+        if (!p) return;
+        Object.assign(loadout, p);
+        document.getElementById('sl-grime').value = loadout.grime;
+        document.getElementById('val-grime').textContent = `${loadout.grime}%`;
+        document.getElementById('val-dye').textContent = 'Original';
+        document.querySelectorAll('.preset-btn').forEach((b) => {
+          const on = b === btn;
+          b.className = on
+            ? 'preset-btn text-xs px-3 py-1.5 rounded-lg border border-orange-400/80 bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold cursor-pointer'
+            : 'preset-btn text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium hover:opacity-90 cursor-pointer';
+        });
+        rebuildComposite();
+      });
+    });
+
+    document.getElementById('btn-random').addEventListener('click', () => {
+      const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+      loadout.trousers = pick(['grimdark', 'grim_camo', 'grim_desert', 'grim_exo', 'cyber']);
+      loadout.vest     = pick(['grimdark', 'grim_obsidian', 'cyber']);
+      loadout.boots    = pick(['grimdark', 'grim_exo', 'grim_desert', 'cyber']);
+      loadout.pods     = pick(['grimdark', 'grim_obsidian', 'cyber', 'kintsugi']);
+      loadout.dye      = pick(['none', 'none', 'olive', 'crimson', 'slate', 'ochre']);
+      loadout.grime    = pick([0, 15, 30, 50]);
+      document.getElementById('sl-grime').value = loadout.grime;
+      document.getElementById('val-grime').textContent = `${loadout.grime}%`;
+      document.getElementById('val-dye').textContent = loadout.dye === 'none' ? 'Original' : loadout.dye;
+      rebuildComposite();
+    });
+
+    document.querySelectorAll('.dye-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        loadout.dye = btn.dataset.dye;
+        document.getElementById('val-dye').textContent = btn.textContent;
+        document.querySelectorAll('.dye-btn').forEach((b) => {
+          b.style.outline = b === btn ? '2px solid #fb923c' : 'none';
+        });
+        rebuildComposite();
+      });
+    });
+
+    document.getElementById('sl-grime').addEventListener('input', (e) => {
+      loadout.grime = parseInt(e.target.value, 10);
+      document.getElementById('val-grime').textContent = `${loadout.grime}%`;
+      rebuildComposite();
+    });
+
+    document.getElementById('sl-relief').addEventListener('input', (e) => {
+      const v = parseFloat(e.target.value);
+      document.getElementById('val-relief').textContent = v.toFixed(2);
+      if (mainMat) mainMat.normalScale.set(v, v);
+      sharedUniforms.uPomScale.value = (v / 1.55) * 0.022;
+      sharedUniforms.uReliefOn.value = v > 0.02 ? 1.0 : 0.0;
+    });
+
+    const btnZones = document.getElementById('btn-zones');
+    btnZones.addEventListener('click', () => {
+      showZones = !showZones;
+      btnZones.textContent = showZones ? '🎯 UV Zones: ON' : '🎯 UV Zones: OFF';
+      btnZones.className = showZones
+        ? 'text-xs px-2.5 py-1.5 rounded-lg border border-fuchsia-400/80 bg-fuchsia-500/20 text-fuchsia-100 font-semibold transition cursor-pointer'
+        : 'text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-slate-200 font-medium hover:opacity-90 transition cursor-pointer';
+      rebuildComposite();
+    });
+
+    const btnClayN = document.getElementById('btn-clay-normals');
+    btnClayN.addEventListener('click', () => {
+      clayNormalsProof = !clayNormalsProof;
+      btnClayN.textContent = clayNormalsProof ? '🗿 Normals Proof: ON' : '🗿 Normals Proof: OFF';
+      if (!mainMat) return;
+      if (clayNormalsProof) {
+        mainMat.map = null;
+        mainMat.roughnessMap = null;
+        mainMat.metalnessMap = null;
+        mainMat.emissiveMap = null;
+        mainMat.color.setHex(0xd6dce6);
+        mainMat.roughness = 0.36;
+        mainMat.metalness = 0.08;
+        mainMat.emissiveIntensity = 0;
+      } else {
+        mainMat.map = liveTex.albedo;
+        mainMat.roughnessMap = liveTex.orm;
+        mainMat.metalnessMap = liveTex.orm;
+        mainMat.emissiveMap = liveTex.emissive;
+        mainMat.color.setHex(0xffffff);
+        mainMat.roughness = 1.0;
+        mainMat.metalness = 1.0;
+        mainMat.emissiveIntensity = 1.45;
+      }
+      mainMat.needsUpdate = true;
+    });
+
+    document.getElementById('btn-export-custom').addEventListener('click', exportCustomGlb);
+    document.querySelectorAll('.cam-btn, .cam-focus-mini').forEach((b) => b.addEventListener('click', () => focusCam(b.dataset.cam)));
+    document.querySelectorAll('.pose-btn').forEach((b) => b.addEventListener('click', () => applyPose(b.dataset.pose)));
+
+    document.querySelectorAll('.prev-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        previewTab = b.dataset.prev;
+        document.querySelectorAll('.prev-btn').forEach((x) => {
+          const on = x === b;
+          x.className = on
+            ? 'prev-btn text-[10px] px-2 py-0.5 rounded bg-orange-500/25 border border-orange-400/70 text-orange-100 font-medium cursor-pointer'
+            : 'prev-btn text-[10px] px-2 py-0.5 rounded bg-[var(--secondary)] border border-[var(--border)] text-slate-300 cursor-pointer';
+        });
+        updatePreviewCanvas();
+      });
+    });
+
+    const btnLight = document.getElementById('btn-light-orbit');
+    btnLight.addEventListener('click', () => {
+      lightOrbit = !lightOrbit;
+      btnLight.textContent = lightOrbit ? '💡 Light: ON' : '💡 Light: OFF';
+    });
+
+    const btnSpin = document.getElementById('btn-spin');
+    btnSpin.addEventListener('click', () => {
+      turntable = !turntable;
+      btnSpin.textContent = turntable ? '⟳ Spin: ON' : '⟳ Spin: OFF';
+    });
+
+    const btnMob = document.getElementById('btn-mobile-wardrobe');
+    const sidebar = document.getElementById('wardrobe-sidebar');
+    btnMob.addEventListener('click', () => {
+      sidebar.classList.toggle('hidden');
+      btnMob.textContent = sidebar.classList.contains('hidden') ? '🧥 Wardrobe' : '✕ Hide Wardrobe';
+    });
+
+    function resize() {
+      const w = stageWrap.clientWidth || 800;
+      const h = stageWrap.clientHeight || 560;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h, false);
+      composer.setSize(w, h);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    const qTmp = new THREE.Quaternion();
+    const eulTmp = new THREE.Euler();
+    const clock = new THREE.Clock();
+    let elapsed = 0;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      elapsed += dt;
+
+      if (mixer && currentPose === 'dance') {
+        mixer.update(dt);
+      } else if (currentPose === 'hero' && bones['mixamorig:LeftArm']) {
+        const b = Math.sin(elapsed * 1.8);
+        const s = Math.sin(elapsed * 0.85);
+        eulTmp.set(0.08, 0.0, 1.08 + b * 0.024);
+        qTmp.setFromEuler(eulTmp);
+        bones['mixamorig:LeftArm'].quaternion.copy(restQuats['mixamorig:LeftArm']).multiply(qTmp);
+
+        eulTmp.set(0.08, 0.0, -1.08 - b * 0.024);
+        qTmp.setFromEuler(eulTmp);
+        bones['mixamorig:RightArm'].quaternion.copy(restQuats['mixamorig:RightArm']).multiply(qTmp);
+
+        if (bones['mixamorig:LeftForeArm']) {
+          eulTmp.set(0.18, 0.24, 0.0);
+          qTmp.setFromEuler(eulTmp);
+          bones['mixamorig:LeftForeArm'].quaternion.copy(restQuats['mixamorig:LeftForeArm']).multiply(qTmp);
+        }
+        if (bones['mixamorig:RightForeArm']) {
+          eulTmp.set(0.18, -0.24, 0.0);
+          qTmp.setFromEuler(eulTmp);
+          bones['mixamorig:RightForeArm'].quaternion.copy(restQuats['mixamorig:RightForeArm']).multiply(qTmp);
+        }
+        if (bones['mixamorig:Spine2']) {
+          eulTmp.set(b * 0.026, s * 0.032, 0);
+          qTmp.setFromEuler(eulTmp);
+          bones['mixamorig:Spine2'].quaternion.copy(restQuats['mixamorig:Spine2']).multiply(qTmp);
+        }
+        if (bones['mixamorig:Head']) {
+          eulTmp.set(-0.02 + b * 0.018, Math.sin(elapsed * 0.65) * 0.14, 0);
+          qTmp.setFromEuler(eulTmp);
+          bones['mixamorig:Head'].quaternion.copy(restQuats['mixamorig:Head']).multiply(qTmp);
+        }
+      }
+
+      if (turntable && modelRoot) modelRoot.rotation.y += dt * 0.55;
+      if (lightOrbit) lightAngleDeg = (lightAngleDeg + dt * 34) % 360;
+      const rad = (lightAngleDeg * Math.PI) / 180;
+      const lx = Math.cos(rad) * 2.45;
+      const lz = Math.sin(rad) * 2.45;
+      const ly = 1.62 + Math.sin(rad * 2) * 0.32;
+      keyLight.position.set(lx, ly, lz);
+      lightOrb.position.set(lx * 0.62, ly * 0.72, lz * 0.62);
+
+      if (camLerp) {
+        camLerp.t = Math.min(1, camLerp.t + dt * 3.0);
+        const ease = 1 - Math.pow(1 - camLerp.t, 3);
+        camera.position.lerpVectors(camLerp.startPos, camLerp.endPos, ease);
+        controls.target.lerpVectors(camLerp.startTgt, camLerp.endTgt, ease);
+        if (camLerp.t >= 1) camLerp = null;
+      }
+
+      controls.update();
+      composer.render();
+    }
+    animate();
+  </script>
+</body>
+</html>
