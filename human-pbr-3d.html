@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>28k-Tri Rigged Human · NB3 6-View UV &amp; 5-Map PBR Relief Studio</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='24' font-size='24'>🧬</text></svg>" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --background: #070b14;
+      --card: #0f172a;
+      --border: #1e293b;
+      --foreground: #f8fafc;
+      --muted-foreground: #94a3b8;
+      --primary: #22d3ee;
+      --primary-foreground: #04131c;
+      --secondary: #1e293b;
+      --secondary-foreground: #e2e8f0;
+      --code-foreground: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    html, body { overflow-x: hidden; }
+    body {
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    canvas { touch-action: none; display: block; width: 100%; height: 100%; }
+    button, a { touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+    input[type="range"] { cursor: pointer; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-7xl mx-auto p-2.5 sm:p-5 space-y-3 sm:space-y-4">
+
+    <!-- Header -->
+    <header class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[var(--border)]">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2 flex-wrap">
+          <h1 class="text-sm sm:text-lg font-semibold tracking-tight text-[var(--foreground)]">
+            28k-Tri Rigged Human · NB3 5-Map PBR &amp; Normal Relief
+          </h1>
+          <span class="text-xs px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">
+            28,106 tris · 65 Bones · 0.1% UV Overlap
+          </span>
+        </div>
+        <p class="hidden sm:block text-xs text-[var(--muted-foreground)] mt-1">
+          High-detail Mixamo human stripped to untextured gray clay, painted across 6 orthographic views by Nano Banana 3, barycentric-baked to 1024² UVs, and sculpted with Tangent-Space Normals, 6-step Steep POM, Cavity AO &amp; ORM.
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button id="btn-mobile-drawer" type="button"
+          class="lg:hidden text-xs px-2.5 py-1.5 rounded-lg border border-cyan-400/70 bg-cyan-500/20 text-cyan-100 font-semibold cursor-pointer">
+          ⚙ PBR Maps
+        </button>
+        <button id="btn-relief" type="button"
+          class="text-xs px-2.5 py-1.5 rounded-lg border border-cyan-400/70 bg-cyan-500/20 text-cyan-200 font-semibold transition cursor-pointer">
+          ✦ 3D Relief: ON
+        </button>
+        <button id="btn-light-orbit" type="button"
+          class="text-xs px-2.5 py-1.5 rounded-lg border border-amber-400/60 bg-amber-500/20 text-amber-200 font-medium transition cursor-pointer">
+          💡 Raking Light: ON
+        </button>
+        <a href="./assets/human_cyber_nb3.glb" download
+          class="text-xs px-2.5 py-1.5 rounded-lg border border-cyan-400/70 bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold hover:opacity-90 transition">
+          📦 Full-PBR .glb
+        </a>
+        <a href="./assets/human_nb3_pbr_pack.zip" download
+          class="text-xs px-2.5 py-1.5 rounded-lg border border-emerald-400/60 bg-emerald-500/15 text-emerald-200 font-medium hover:opacity-90 transition">
+          📥 18-Map Pack (.zip)
+        </a>
+        <a href="./index.html"
+          class="text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] hover:opacity-90 transition">
+          ← All Demos
+        </a>
+      </div>
+    </header>
+
+    <!-- 1-Tap Skin & Relief Proof Bar -->
+    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 whitespace-nowrap" role="tablist" aria-label="Human skins and 3D normal proof modes">
+      <button type="button" data-skin="cyber" class="skin-btn text-xs px-3 py-1.5 rounded-lg border border-cyan-400/80 bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold cursor-pointer">
+        🤖 1. Cyber-Android (Titanium &amp; Cyan)
+      </button>
+      <button type="button" data-skin="kintsugi" class="skin-btn text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium hover:opacity-90 cursor-pointer">
+        🏺 2. Kintsugi Porcelain &amp; Gold
+      </button>
+      <button type="button" data-skin="grimdark" class="skin-btn text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium hover:opacity-90 cursor-pointer">
+        🪖 3. Grimdark Spec-Ops
+      </button>
+      <button type="button" data-skin="clay_normals" class="skin-btn text-xs px-3 py-1.5 rounded-lg border border-cyan-400/60 bg-cyan-500/15 text-cyan-200 font-semibold hover:opacity-90 cursor-pointer">
+        🗿 4. Clay + 3D Normals Only
+      </button>
+      <button type="button" data-skin="clay_flat" class="skin-btn text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium hover:opacity-90 cursor-pointer">
+        🪨 5. Original Clay Mesh
+      </button>
+      <button type="button" id="btn-split" class="text-xs px-3 py-1.5 rounded-lg border border-pink-400/50 bg-pink-500/15 text-pink-200 font-medium hover:opacity-90 cursor-pointer">
+        ◨ Flat ↔ 3D PBR Split
+      </button>
+    </div>
+
+    <!-- Main 3D Stage + Inspector Sidebar -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 items-start">
+
+      <!-- 3D Viewport -->
+      <div class="lg:col-span-8 relative rounded-2xl border border-[var(--border)] bg-[#050810] overflow-hidden shadow-2xl">
+        <div id="stage-wrap" class="relative w-full h-[64vh] min-h-[420px] max-h-[760px]">
+          <canvas id="gl-canvas"></canvas>
+
+          <!-- Loading Banner -->
+          <div id="loading-overlay" class="absolute inset-0 flex flex-col items-center justify-center bg-[#060a14]/90 z-30 transition-opacity duration-300">
+            <div class="w-9 h-9 rounded-full border-2 border-cyan-400/30 border-t-cyan-400 animate-spin mb-3"></div>
+            <p id="loading-msg" class="text-xs font-medium text-cyan-200 tracking-wide">Loading 28,106-tri 65-bone Human GLB + 1024² PBR Maps…</p>
+          </div>
+
+          <!-- Top-Left Live HUD Badges -->
+          <div class="absolute top-2.5 left-2.5 z-10 flex flex-wrap items-center gap-1.5 pointer-events-none max-w-[78%]">
+            <span id="hud-skin-badge" class="text-[11px] px-2 py-0.5 rounded-md bg-[#0b1222]/85 border border-cyan-400/40 text-cyan-200 font-semibold backdrop-blur">
+              CYBER-ANDROID · 5-MAP PBR + POM
+            </span>
+            <span id="hud-anim-badge" class="text-[11px] px-2 py-0.5 rounded-md bg-[#0b1222]/80 border border-[var(--border)] text-slate-300 backdrop-blur">
+              65 Bones · SambaDance
+            </span>
+          </div>
+
+          <!-- Top-Right 1-Tap Camera Framing Pills -->
+          <div class="absolute top-2.5 right-2.5 z-10 flex flex-col sm:flex-row gap-1">
+            <button type="button" data-cam="full" class="cam-btn text-[11px] px-2 py-1 rounded-md bg-cyan-500/25 border border-cyan-400/60 text-cyan-100 font-medium backdrop-blur cursor-pointer">Full</button>
+            <button type="button" data-cam="face" class="cam-btn text-[11px] px-2 py-1 rounded-md bg-[#0b1222]/80 border border-[var(--border)] text-slate-300 hover:text-white backdrop-blur cursor-pointer">Face</button>
+            <button type="button" data-cam="legs" class="cam-btn text-[11px] px-2 py-1 rounded-md bg-[#0b1222]/80 border border-[var(--border)] text-slate-300 hover:text-white backdrop-blur cursor-pointer">Armor</button>
+            <button type="button" data-cam="back" class="cam-btn text-[11px] px-2 py-1 rounded-md bg-[#0b1222]/80 border border-[var(--border)] text-slate-300 hover:text-white backdrop-blur cursor-pointer">Back</button>
+          </div>
+
+          <!-- Split Wipe Divider Overlay -->
+          <div id="split-ui" class="hidden absolute inset-0 z-20 pointer-events-none">
+            <div id="split-line" class="absolute top-0 bottom-0 w-0.5 bg-pink-400 shadow-[0_0_12px_#f472b6]" style="left:50%"></div>
+            <div class="absolute bottom-24 left-3 text-[11px] px-2 py-0.5 rounded bg-black/75 border border-slate-600 text-slate-200 font-medium">
+              ◀ Flat Albedo (No Normals / POM)
+            </div>
+            <div class="absolute bottom-24 right-3 text-[11px] px-2 py-0.5 rounded bg-black/75 border border-cyan-400/60 text-cyan-200 font-medium">
+              5-Map PBR + Steep POM ▶
+            </div>
+            <div class="absolute bottom-12 left-1/2 -translate-x-1/2 w-[min(86%,340px)] pointer-events-auto bg-[#0b1222]/90 border border-pink-400/50 rounded-full px-3 py-1.5 flex items-center gap-2 backdrop-blur">
+              <span class="text-[10px] text-pink-200 font-semibold whitespace-nowrap">SPLIT</span>
+              <input id="split-slider" type="range" min="0" max="100" value="50" class="w-full accent-pink-400 h-1.5" />
+            </div>
+          </div>
+
+          <!-- Bottom-Left Animation Bar -->
+          <div id="anim-bar" class="absolute bottom-2.5 left-2.5 z-10 flex items-center gap-1.5 flex-wrap">
+            <button type="button" data-pose="dance" class="pose-btn text-[11px] px-2.5 py-1 rounded-lg bg-cyan-500/25 border border-cyan-400/60 text-cyan-100 font-semibold backdrop-blur cursor-pointer">💃 SambaDance</button>
+            <button type="button" data-pose="hero" class="pose-btn text-[11px] px-2.5 py-1 rounded-lg bg-[#0b1222]/85 border border-[var(--border)] text-slate-300 hover:text-white backdrop-blur cursor-pointer">🧍 Hero Idle</button>
+            <button type="button" data-pose="tpose" class="pose-btn text-[11px] px-2.5 py-1 rounded-lg bg-[#0b1222]/85 border border-[var(--border)] text-slate-300 hover:text-white backdrop-blur cursor-pointer">✝ T-Pose</button>
+            <button type="button" id="btn-spin" class="text-[11px] px-2.5 py-1 rounded-lg bg-[#0b1222]/85 border border-[var(--border)] text-slate-300 hover:text-white backdrop-blur cursor-pointer">⟳ Turntable: OFF</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Sidebar / Mobile Drawer: 5-Map PBR & Inspector -->
+      <aside id="pbr-sidebar" class="hidden lg:block lg:col-span-4 space-y-3">
+
+        <!-- 3D Relief Shader Controls -->
+        <section class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-cyan-300">5-Map PBR &amp; Steep POM</h2>
+            <span class="text-[11px] text-[var(--muted-foreground)]">1024² Texels</span>
+          </div>
+
+          <div class="space-y-2.5 text-xs">
+            <div>
+              <div class="flex justify-between mb-1">
+                <span class="text-slate-300">Tangent Normal Strength</span>
+                <span id="val-normal" class="font-mono text-[var(--code-foreground)]">1.55</span>
+              </div>
+              <input id="sl-normal" type="range" min="0" max="2.6" step="0.05" value="1.55" class="w-full accent-cyan-400 h-1.5" />
+            </div>
+
+            <div>
+              <div class="flex justify-between mb-1">
+                <span class="text-slate-300">Steep POM Depth (6-Step)</span>
+                <span id="val-pom" class="font-mono text-[var(--code-foreground)]">0.022</span>
+              </div>
+              <input id="sl-pom" type="range" min="0" max="0.045" step="0.002" value="0.022" class="w-full accent-cyan-400 h-1.5" />
+            </div>
+
+            <div>
+              <div class="flex justify-between mb-1">
+                <span class="text-slate-300">Cavity Ambient Occlusion</span>
+                <span id="val-ao" class="font-mono text-[var(--code-foreground)]">0.95</span>
+              </div>
+              <input id="sl-ao" type="range" min="0" max="1.3" step="0.05" value="0.95" class="w-full accent-cyan-400 h-1.5" />
+            </div>
+
+            <div>
+              <div class="flex justify-between mb-1">
+                <span class="text-slate-300">Emissive Neon Glow</span>
+                <span id="val-emissive" class="font-mono text-[var(--code-foreground)]">1.35</span>
+              </div>
+              <input id="sl-emissive" type="range" min="0" max="2.8" step="0.05" value="1.35" class="w-full accent-cyan-400 h-1.5" />
+            </div>
+
+            <div>
+              <div class="flex justify-between mb-1">
+                <span class="text-slate-300">Raking Key Light Angle</span>
+                <span id="val-light" class="font-mono text-amber-300">42°</span>
+              </div>
+              <input id="sl-light" type="range" min="0" max="360" step="1" value="42" class="w-full accent-amber-400 h-1.5" />
+            </div>
+
+            <div>
+              <div class="flex justify-between mb-1">
+                <span class="text-slate-300">Animation Speed</span>
+                <span id="val-speed" class="font-mono text-slate-300">0.75×</span>
+              </div>
+              <input id="sl-speed" type="range" min="0" max="1.5" step="0.05" value="0.75" class="w-full accent-emerald-400 h-1.5" />
+            </div>
+          </div>
+        </section>
+
+        <!-- 2D UV Atlas & 6-View NB3 Source Inspector -->
+        <section class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-200">Baked 1024² Map Inspector</h2>
+            <span id="insp-caption" class="text-[11px] text-cyan-300 font-mono">Albedo UV</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1 pb-0.5">
+            <button type="button" data-map="albedo" class="map-btn text-[11px] px-2 py-1 rounded-md bg-cyan-500/25 border border-cyan-400/60 text-cyan-100 font-medium cursor-pointer">Albedo</button>
+            <button type="button" data-map="normal" class="map-btn text-[11px] px-2 py-1 rounded-md bg-[var(--secondary)] border border-[var(--border)] text-slate-300 cursor-pointer">Normal</button>
+            <button type="button" data-map="height" class="map-btn text-[11px] px-2 py-1 rounded-md bg-[var(--secondary)] border border-[var(--border)] text-slate-300 cursor-pointer">Height</button>
+            <button type="button" data-map="orm" class="map-btn text-[11px] px-2 py-1 rounded-md bg-[var(--secondary)] border border-[var(--border)] text-slate-300 cursor-pointer">ORM</button>
+            <button type="button" data-map="emissive" class="map-btn text-[11px] px-2 py-1 rounded-md bg-[var(--secondary)] border border-[var(--border)] text-slate-300 cursor-pointer">Emissive</button>
+            <button type="button" data-map="sheet" class="map-btn text-[11px] px-2 py-1 rounded-md bg-[var(--secondary)] border border-[var(--border)] text-slate-300 cursor-pointer">6-View NB3</button>
+            <button type="button" data-map="clay" class="map-btn text-[11px] px-2 py-1 rounded-md bg-[var(--secondary)] border border-[var(--border)] text-slate-300 cursor-pointer">6-View Clay</button>
+          </div>
+
+          <div class="rounded-xl overflow-hidden border border-[var(--border)] bg-[#060912] aspect-square flex items-center justify-center">
+            <img id="insp-img" crossorigin="anonymous" src="./assets/human_pbr/cyber_albedo.jpg" alt="Baked 1024x1024 UV Map Preview" class="w-full h-full object-contain" />
+          </div>
+
+          <div class="grid grid-cols-3 gap-1.5 pt-1 text-center">
+            <div class="rounded-lg bg-[#0b1222] border border-[var(--border)] p-1.5">
+              <div class="text-[10px] text-[var(--muted-foreground)]">Triangles</div>
+              <div class="text-xs font-semibold font-mono text-cyan-300">28,106</div>
+            </div>
+            <div class="rounded-lg bg-[#0b1222] border border-[var(--border)] p-1.5">
+              <div class="text-[10px] text-[var(--muted-foreground)]">UV Overlap</div>
+              <div class="text-xs font-semibold font-mono text-emerald-300">0.1%</div>
+            </div>
+            <div class="rounded-lg bg-[#0b1222] border border-[var(--border)] p-1.5">
+              <div class="text-[10px] text-[var(--muted-foreground)]">NB3 IoU</div>
+              <div class="text-xs font-semibold font-mono text-amber-300">91–96%</div>
+            </div>
+          </div>
+        </section>
+
+      </aside>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+    import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+    import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+    import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+    import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+    const canvas = document.getElementById('gl-canvas');
+    const stageWrap = document.getElementById('stage-wrap');
+    const loadingOverlay = document.getElementById('loading-overlay');
+    const loadingMsg = document.getElementById('loading-msg');
+
+    // Renderer
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x060913);
+    scene.fog = new THREE.FogExp2(0x060913, 0.085);
+
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environmentIntensity = 0.72;
+
+    const camera = new THREE.PerspectiveCamera(36, 1, 0.05, 40);
+    camera.position.set(0.55, 1.08, 2.75);
+
+    const controls = new OrbitControls(camera, canvas);
+    controls.target.set(0, 0.86, 0);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.minDistance = 0.52;
+    controls.maxDistance = 5.5;
+    controls.maxPolarAngle = Math.PI * 0.56;
+    controls.update();
+
+    // Post-processing (selective Bloom for glowing cyan/amber/crimson eyes & seams)
+    const composer = new EffectComposer(renderer);
+    const renderPass = new RenderPass(scene, camera);
+    const bloomPass = new UnrealBloomPass(new THREE.Vector2(800, 600), 0.34, 0.45, 0.88);
+    const outputPass = new OutputPass();
+    composer.addPass(renderPass);
+    composer.addPass(bloomPass);
+    composer.addPass(outputPass);
+
+    // Studio Pedestal & Subtle Grid
+    const pedestal = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.95, 1.05, 0.07, 64),
+      new THREE.MeshStandardMaterial({ color: 0x0d1526, metalness: 0.55, roughness: 0.36 })
+    );
+    pedestal.position.y = -0.035;
+    pedestal.receiveShadow = true;
+    scene.add(pedestal);
+
+    const ringMesh = new THREE.Mesh(
+      new THREE.RingGeometry(0.91, 0.945, 64),
+      new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.45, side: THREE.DoubleSide })
+    );
+    ringMesh.rotation.x = -Math.PI / 2;
+    ringMesh.position.y = 0.002;
+    scene.add(ringMesh);
+
+    const floorGrid = new THREE.GridHelper(10, 24, 0x1e3a5f, 0x0f1a2d);
+    floorGrid.position.y = -0.07;
+    scene.add(floorGrid);
+
+    // Studio Lighting (Orbiting Raking Key Light + Cool Rim + Soft Fill)
+    const hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x0f172a, 0.42);
+    scene.add(hemiLight);
+
+    const keyLight = new THREE.DirectionalLight(0xfff6e8, 2.75);
+    keyLight.position.set(2.2, 2.1, 2.4);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(1024, 1024);
+    keyLight.shadow.camera.near = 0.5;
+    keyLight.shadow.camera.far = 10;
+    keyLight.shadow.camera.left = -1.5;
+    keyLight.shadow.camera.right = 1.5;
+    keyLight.shadow.camera.top = 2.2;
+    keyLight.shadow.camera.bottom = -0.4;
+    keyLight.shadow.bias = -0.0005;
+    scene.add(keyLight);
+
+    // Visible mini light orb indicator
+    const lightOrb = new THREE.Mesh(
+      new THREE.SphereGeometry(0.038, 16, 16),
+      new THREE.MeshBasicMaterial({ color: 0xfde68a })
+    );
+    scene.add(lightOrb);
+
+    const rimLight = new THREE.DirectionalLight(0x38bdf8, 1.35);
+    rimLight.position.set(-2.2, 1.8, -2.0);
+    scene.add(rimLight);
+
+    const fillLight = new THREE.DirectionalLight(0x94a3b8, 0.55);
+    fillLight.position.set(-1.8, 0.9, 1.6);
+    scene.add(fillLight);
+
+    // Shared Steep POM + Split Comparison Shader Uniforms
+    const sharedUniforms = {
+      uHeightMap: { value: null },
+      uPomScale: { value: 0.022 },
+      uReliefOn: { value: 1.0 },
+      uSplitOn: { value: 0.0 },
+      uSplitX: { value: 0.5 },
+      uFlatAlbedoMap: { value: null },
+      uUseFlatLeft: { value: 1.0 },
+    };
+
+    // Texture Cache
+    const texLoader = new THREE.TextureLoader();
+    const skinCache = {};
+    const SKIN_META = {
+      cyber:    { label: 'CYBER-ANDROID · 5-MAP PBR + POM', ring: 0x22d3ee, rim: 0x38bdf8, baseRough: 1.0, baseMetal: 1.0, emColor: 0xffffff },
+      kintsugi: { label: 'KINTSUGI PORCELAIN & GOLD · 5-MAP PBR', ring: 0xf59e0b, rim: 0xfbbf24, baseRough: 1.0, baseMetal: 1.0, emColor: 0xffd580 },
+      grimdark: { label: 'GRIMDARK SPEC-OPS · 5-MAP PBR + POM', ring: 0xef4444, rim: 0xf97316, baseRough: 1.0, baseMetal: 1.0, emColor: 0xff5a36 },
+      clay_normals: { label: 'CLAY + 3D NORMALS ONLY (PROOF MODE)', ring: 0x38bdf8, rim: 0x7dd3fc, baseRough: 0.36, baseMetal: 0.08, emColor: 0x000000 },
+      clay_flat:    { label: 'ORIGINAL UNTEXTURED CLAY MESH', ring: 0x94a3b8, rim: 0x94a3b8, baseRough: 0.62, baseMetal: 0.04, emColor: 0x000000 },
+    };
+
+    function loadTex(url, isColor) {
+      return new Promise((resolve, reject) => {
+        texLoader.load(url, (t) => {
+          t.flipY = false;
+          t.wrapS = THREE.RepeatWrapping;
+          t.wrapT = THREE.RepeatWrapping;
+          t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+          t.colorSpace = isColor ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+          resolve(t);
+        }, undefined, reject);
+      });
+    }
+
+    async function ensureSkinLoaded(skinKey) {
+      if (skinCache[skinKey]) return skinCache[skinKey];
+      const base = `./assets/human_pbr/${skinKey}`;
+      const [albedo, normal, height, orm, emissive] = await Promise.all([
+        loadTex(`${base}_albedo.jpg`, true),
+        loadTex(`${base}_normal.png`, false),
+        loadTex(`${base}_height.jpg`, false),
+        loadTex(`${base}_orm.png`, false),
+        loadTex(`${base}_emissive.jpg`, true),
+      ]);
+      skinCache[skinKey] = { albedo, normal, height, orm, emissive };
+      return skinCache[skinKey];
+    }
+
+    // Build custom MeshStandardMaterial with 6-Step Steep POM + Screen-Space Split Wipe
+    function createPomPbrMaterial() {
+      const mat = new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        metalness: 1.0,
+        roughness: 1.0,
+        normalScale: new THREE.Vector2(1.55, 1.55),
+        aoMapIntensity: 0.95,
+        emissive: new THREE.Color(0xffffff),
+        emissiveIntensity: 1.35,
+        side: THREE.DoubleSide,
+      });
+
+      mat.onBeforeCompile = (shader) => {
+        shader.uniforms.uHeightMap = sharedUniforms.uHeightMap;
+        shader.uniforms.uPomScale = sharedUniforms.uPomScale;
+        shader.uniforms.uReliefOn = sharedUniforms.uReliefOn;
+        shader.uniforms.uSplitOn = sharedUniforms.uSplitOn;
+        shader.uniforms.uSplitX = sharedUniforms.uSplitX;
+        shader.uniforms.uFlatAlbedoMap = sharedUniforms.uFlatAlbedoMap;
+        shader.uniforms.uUseFlatLeft = sharedUniforms.uUseFlatLeft;
+
+        shader.vertexShader = shader.vertexShader
+          .replace('#include <common>', `
+            #include <common>
+            varying vec3 vPomViewPos;
+            varying vec2 vPomUv;
+            varying vec4 vScreenClip;
+          `)
+          .replace('#include <uv_vertex>', `
+            #include <uv_vertex>
+            vPomUv = uv;
+          `)
+          .replace('#include <project_vertex>', `
+            #include <project_vertex>
+            vPomViewPos = -mvPosition.xyz;
+            vScreenClip = gl_Position;
+          `);
+
+        shader.fragmentShader = shader.fragmentShader
+          .replace('#include <common>', `
+            #include <common>
+            uniform sampler2D uHeightMap;
+            uniform float uPomScale;
+            uniform float uReliefOn;
+            uniform float uSplitOn;
+            uniform float uSplitX;
+            uniform sampler2D uFlatAlbedoMap;
+            uniform float uUseFlatLeft;
+            varying vec3 vPomViewPos;
+            varying vec2 vPomUv;
+            varying vec4 vScreenClip;
+
+            vec2 calcSteepPomUv(vec2 baseUv, vec3 viewDir) {
+              if (uReliefOn < 0.5 || uPomScale < 0.0005) return baseUv;
+              vec3 q0 = dFdx(vPomViewPos);
+              vec3 q1 = dFdy(vPomViewPos);
+              vec2 st0 = dFdx(baseUv);
+              vec2 st1 = dFdy(baseUv);
+              float det = st0.x * st1.y - st1.x * st0.y;
+              if (abs(det) < 1e-7) return baseUv;
+              vec3 S = normalize((q0 * st1.y - q1 * st0.y) / det);
+              vec3 T = normalize((-q0 * st1.x + q1 * st0.x) / det);
+              vec3 N = normalize(cross(S, T));
+              vec3 vTan = normalize(vec3(dot(viewDir, S), dot(viewDir, T), max(0.32, abs(dot(viewDir, N)))));
+
+              const int STEPS = 6;
+              float layerDepth = 1.0 / float(STEPS);
+              float curLayer = 0.0;
+              vec2 deltaUv = (vTan.xy / max(0.42, vTan.z)) * uPomScale / float(STEPS);
+              vec2 curUv = baseUv;
+              float curH = 1.0 - texture2D(uHeightMap, curUv).r;
+              for (int i = 0; i < STEPS; i++) {
+                if (curLayer >= curH) break;
+                curUv -= deltaUv;
+                curH = 1.0 - texture2D(uHeightMap, curUv).r;
+                curLayer += layerDepth;
+              }
+              vec2 prevUv = curUv + deltaUv;
+              float afterD = curH - curLayer;
+              float beforeD = (1.0 - texture2D(uHeightMap, prevUv).r) - (curLayer - layerDepth);
+              float weight = clamp(afterD / (afterD - beforeD + 1e-5), 0.0, 1.0);
+              return mix(curUv, prevUv, weight);
+            }
+          `)
+          .replace('#include <map_fragment>', `
+            float screenU = (vScreenClip.x / max(0.0001, vScreenClip.w)) * 0.5 + 0.5;
+            bool inFlatHalf = (uSplitOn > 0.5 && screenU < uSplitX);
+            vec2 pUv = inFlatHalf ? vPomUv : calcSteepPomUv(vPomUv, normalize(vPomViewPos));
+            #ifdef USE_MAP
+              vec4 sampledDiffuseColor = texture2D(map, pUv);
+              diffuseColor *= sampledDiffuseColor;
+            #endif
+          `)
+          .replace('#include <roughnessmap_fragment>', `
+            float roughnessFactor = roughness;
+            #ifdef USE_ROUGHNESSMAP
+              if (!inFlatHalf && uReliefOn > 0.5) {
+                vec4 texelRoughness = texture2D(roughnessMap, pUv);
+                roughnessFactor *= texelRoughness.g;
+              } else {
+                roughnessFactor = 0.68;
+              }
+            #endif
+          `)
+          .replace('#include <metalnessmap_fragment>', `
+            float metalnessFactor = metalness;
+            #ifdef USE_METALNESSMAP
+              if (!inFlatHalf && uReliefOn > 0.5) {
+                vec4 texelMetalness = texture2D(metalnessMap, pUv);
+                metalnessFactor *= texelMetalness.b;
+              } else {
+                metalnessFactor = 0.06;
+              }
+            #endif
+          `)
+          .replace('#include <normal_fragment_maps>', `
+            #ifdef USE_NORMALMAP_TANGENTSPACE
+              if (!inFlatHalf && uReliefOn > 0.5) {
+                vec3 mapN = texture2D(normalMap, pUv).xyz * 2.0 - 1.0;
+                mapN.xy *= normalScale;
+                normal = normalize(tbn * mapN);
+              }
+            #endif
+          `)
+          .replace('#include <aomap_fragment>', `
+            #ifdef USE_AOMAP
+              if (!inFlatHalf && uReliefOn > 0.5) {
+                float ambientOcclusion = (texture2D(aoMap, pUv).r - 1.0) * aoMapIntensity + 1.0;
+                reflectedLight.indirectDiffuse *= ambientOcclusion;
+                #if defined(USE_CLEARCOAT)
+                  clearcoatSpecularIndirect *= ambientOcclusion;
+                #endif
+                #if defined(USE_SHEEN)
+                  sheenSpecularIndirect *= ambientOcclusion;
+                #endif
+                #if defined(USE_ENVMAP) && defined(STANDARD)
+                  float dotNV = saturate(dot(geometryNormal, geometryViewDir));
+                  reflectedLight.indirectSpecular *= computeSpecularOcclusion(dotNV, ambientOcclusion, material.roughness);
+                #endif
+              }
+            #endif
+          `)
+          .replace('#include <emissivemap_fragment>', `
+            #ifdef USE_EMISSIVEMAP
+              if (!inFlatHalf && uReliefOn > 0.5) {
+                vec4 emissiveColor = texture2D(emissiveMap, pUv);
+                totalEmissiveRadiance *= emissiveColor.rgb;
+              } else {
+                totalEmissiveRadiance *= vec3(0.0);
+              }
+            #endif
+          `);
+      };
+      return mat;
+    }
+
+    // Scene State
+    let modelRoot = null;
+    let skinnedMesh = null;
+    let mainMat = null;
+    let mixer = null;
+    let actions = {};
+    let bones = {};
+    let restQuats = {};
+
+    let currentSkin = 'cyber';
+    let lastTexturedSkin = 'cyber';
+    let currentPose = 'dance';
+    let currentMapTab = 'albedo';
+    let reliefOn = true;
+    let lightOrbit = true;
+    let lightAngleDeg = 42;
+    let animSpeed = 0.75;
+    let turntable = false;
+    let splitOn = false;
+
+    // Smooth camera transition
+    let camLerp = null;
+    const CAM_PRESETS = {
+      full: { pos: new THREE.Vector3(0.55, 1.08, 2.75), tgt: new THREE.Vector3(0, 0.86, 0) },
+      face: { pos: new THREE.Vector3(0.14, 1.54, 0.86), tgt: new THREE.Vector3(0, 1.48, 0.02) },
+      legs: { pos: new THREE.Vector3(0.45, 0.66, 1.38), tgt: new THREE.Vector3(0, 0.56, 0) },
+      back: { pos: new THREE.Vector3(-0.55, 1.08, -2.70), tgt: new THREE.Vector3(0, 0.86, 0) },
+    };
+
+    function updateInspectorPreview() {
+      const img = document.getElementById('insp-img');
+      const cap = document.getElementById('insp-caption');
+      const sk = (currentSkin === 'clay_normals' || currentSkin === 'clay_flat') ? lastTexturedSkin : currentSkin;
+      const labels = {
+        albedo: `${sk.toUpperCase()} Albedo 1024²`,
+        normal: `${sk.toUpperCase()} Tangent Normal 1024²`,
+        height: `${sk.toUpperCase()} Height / POM 1024²`,
+        orm: `${sk.toUpperCase()} Packed ORM (AO/R/M)`,
+        emissive: `${sk.toUpperCase()} Emissive Mask`,
+        sheet: `${sk.toUpperCase()} 6-View NB3 Sheet`,
+        clay: '6-View Neutral Clay Input',
+      };
+      const urls = {
+        albedo: `./assets/human_pbr/${sk}_albedo.jpg`,
+        normal: `./assets/human_pbr/${sk}_normal.png`,
+        height: `./assets/human_pbr/${sk}_height.jpg`,
+        orm: `./assets/human_pbr/${sk}_orm.png`,
+        emissive: `./assets/human_pbr/${sk}_emissive.jpg`,
+        sheet: `./assets/human_pbr/sheet_${sk}.jpg`,
+        clay: './assets/human_pbr/sheet_clay.jpg',
+      };
+      img.src = urls[currentMapTab];
+      cap.textContent = labels[currentMapTab];
+    }
+
+    async function applySkin(skinKey) {
+      if (!mainMat) return;
+      currentSkin = skinKey;
+      if (skinKey === 'cyber' || skinKey === 'kintsugi' || skinKey === 'grimdark') {
+        lastTexturedSkin = skinKey;
+      }
+
+      const meta = SKIN_META[skinKey];
+      document.getElementById('hud-skin-badge').textContent = meta.label;
+      ringMesh.material.color.setHex(meta.ring);
+      rimLight.color.setHex(meta.rim);
+
+      // Update active skin pill styles
+      document.querySelectorAll('.skin-btn').forEach((btn) => {
+        const active = btn.dataset.skin === skinKey;
+        if (active) {
+          btn.className = 'skin-btn text-xs px-3 py-1.5 rounded-lg border border-cyan-400/80 bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold cursor-pointer';
+        } else if (btn.dataset.skin === 'clay_normals') {
+          btn.className = 'skin-btn text-xs px-3 py-1.5 rounded-lg border border-cyan-400/60 bg-cyan-500/15 text-cyan-200 font-semibold hover:opacity-90 cursor-pointer';
+        } else {
+          btn.className = 'skin-btn text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium hover:opacity-90 cursor-pointer';
+        }
+      });
+
+      const nVal = parseFloat(document.getElementById('sl-normal').value);
+      const aoVal = parseFloat(document.getElementById('sl-ao').value);
+      const emVal = parseFloat(document.getElementById('sl-emissive').value);
+
+      if (skinKey === 'clay_flat') {
+        mainMat.color.setHex(0xd4d9e2);
+        mainMat.map = null;
+        mainMat.normalMap = null;
+        mainMat.roughnessMap = null;
+        mainMat.metalnessMap = null;
+        mainMat.aoMap = null;
+        mainMat.emissiveMap = null;
+        mainMat.roughness = meta.baseRough;
+        mainMat.metalness = meta.baseMetal;
+        mainMat.emissive.setHex(0x000000);
+        mainMat.emissiveIntensity = 0;
+        sharedUniforms.uHeightMap.value = null;
+        mainMat.needsUpdate = true;
+      } else if (skinKey === 'clay_normals') {
+        const pack = await ensureSkinLoaded(lastTexturedSkin);
+        mainMat.color.setHex(0xd6dce6);
+        mainMat.map = null;
+        mainMat.normalMap = pack.normal;
+        mainMat.normalScale.set(nVal, nVal);
+        mainMat.roughnessMap = null;
+        mainMat.metalnessMap = null;
+        mainMat.aoMap = pack.orm;
+        mainMat.aoMapIntensity = aoVal;
+        mainMat.emissiveMap = null;
+        mainMat.roughness = meta.baseRough;
+        mainMat.metalness = meta.baseMetal;
+        mainMat.emissive.setHex(0x000000);
+        mainMat.emissiveIntensity = 0;
+        sharedUniforms.uHeightMap.value = pack.height;
+        mainMat.needsUpdate = true;
+      } else {
+        const pack = await ensureSkinLoaded(skinKey);
+        mainMat.color.setHex(0xffffff);
+        mainMat.map = pack.albedo;
+        mainMat.normalMap = pack.normal;
+        mainMat.normalScale.set(nVal, nVal);
+        mainMat.roughnessMap = pack.orm;
+        mainMat.metalnessMap = pack.orm;
+        mainMat.aoMap = pack.orm;
+        mainMat.aoMapIntensity = aoVal;
+        mainMat.emissiveMap = pack.emissive;
+        mainMat.roughness = 1.0;
+        mainMat.metalness = 1.0;
+        mainMat.emissive.setHex(meta.emColor);
+        mainMat.emissiveIntensity = emVal;
+        sharedUniforms.uHeightMap.value = pack.height;
+        sharedUniforms.uFlatAlbedoMap.value = pack.albedo;
+        mainMat.needsUpdate = true;
+      }
+      updateInspectorPreview();
+    }
+
+    function applyPose(poseKey) {
+      currentPose = poseKey;
+      document.querySelectorAll('.pose-btn').forEach((b) => {
+        const on = b.dataset.pose === poseKey;
+        b.className = on
+          ? 'pose-btn text-[11px] px-2.5 py-1 rounded-lg bg-cyan-500/25 border border-cyan-400/60 text-cyan-100 font-semibold backdrop-blur cursor-pointer'
+          : 'pose-btn text-[11px] px-2.5 py-1 rounded-lg bg-[#0b1222]/85 border border-[var(--border)] text-slate-300 hover:text-white backdrop-blur cursor-pointer';
+      });
+
+      const badge = document.getElementById('hud-anim-badge');
+      if (!mixer) return;
+      mixer.stopAllAction();
+
+      // Restore clean rest quaternions before procedural pose
+      Object.keys(restQuats).forEach((k) => {
+        if (bones[k]) bones[k].quaternion.copy(restQuats[k]);
+      });
+
+      if (poseKey === 'dance' && actions.SambaDance) {
+        actions.SambaDance.reset().setEffectiveTimeScale(animSpeed).play();
+        badge.textContent = '65 Bones · SambaDance';
+      } else if (poseKey === 'tpose' && actions.TPose) {
+        actions.TPose.reset().setEffectiveTimeScale(0).play();
+        badge.textContent = '65 Bones · T-Pose (Bake)';
+      } else {
+        // Hero Idle (relaxed A-pose driven procedurally on top of TPose rest bones)
+        badge.textContent = '65 Bones · Hero Idle';
+      }
+    }
+
+    // Load 28,106-tri Full-PBR Human GLB
+    const gltfLoader = new GLTFLoader();
+    gltfLoader.load(
+      './assets/human_cyber_nb3.glb',
+      async (gltf) => {
+        modelRoot = gltf.scene;
+        modelRoot.traverse((obj) => {
+          if (obj.isMesh) {
+            obj.castShadow = true;
+            obj.receiveShadow = true;
+            // Ensure uv2 exists for Three.js aoMap
+            if (obj.geometry && obj.geometry.attributes.uv && !obj.geometry.attributes.uv2) {
+              obj.geometry.setAttribute('uv2', obj.geometry.attributes.uv);
+            }
+            skinnedMesh = obj;
+          }
+          if (obj.isBone) {
+            bones[obj.name] = obj;
+            restQuats[obj.name] = obj.quaternion.clone();
+          }
+        });
+
+        // Normalize standing cleanly on y=0 pedestal
+        const box = new THREE.Box3().setFromObject(modelRoot);
+        const h = box.max.y - box.min.y;
+        const scale = 1.72 / Math.max(0.001, h);
+        modelRoot.scale.setScalar(scale);
+        modelRoot.updateMatrixWorld(true);
+        const box2 = new THREE.Box3().setFromObject(modelRoot);
+        modelRoot.position.y -= box2.min.y;
+        scene.add(modelRoot);
+
+        // Setup custom 5-Map PBR + Steep POM material
+        mainMat = createPomPbrMaterial();
+        if (skinnedMesh) skinnedMesh.material = mainMat;
+
+        // Setup 65-bone animation mixer
+        mixer = new THREE.AnimationMixer(modelRoot);
+        gltf.animations.forEach((clip) => {
+          actions[clip.name] = mixer.clipAction(clip);
+        });
+
+        loadingMsg.textContent = 'Loading 1024² PBR Relief & Height Maps…';
+        await ensureSkinLoaded('cyber');
+        await applySkin('cyber');
+        applyPose('dance');
+
+        // Preload Kintsugi, Grimdark & 6-view preview sheets silently in background for instant 1-tap switching
+        ensureSkinLoaded('kintsugi').catch(() => {});
+        ensureSkinLoaded('grimdark').catch(() => {});
+        ['sheet_cyber', 'sheet_kintsugi', 'sheet_grimdark', 'sheet_clay'].forEach((s) => {
+          const im = new Image();
+          im.crossOrigin = 'anonymous';
+          im.src = `./assets/human_pbr/${s}.jpg`;
+        });
+
+        loadingOverlay.style.opacity = '0';
+        setTimeout(() => loadingOverlay.remove(), 320);
+      },
+      (xhr) => {
+        if (xhr.total > 0) {
+          const pct = Math.round((xhr.loaded / xhr.total) * 100);
+          loadingMsg.textContent = `Loading 28,106-tri Human GLB (${pct}%)…`;
+        }
+      },
+      (err) => {
+        loadingMsg.textContent = 'Failed to load GLB: ' + (err?.message || err);
+        console.error(err);
+      }
+    );
+
+    // UI Event Bindings
+    document.querySelectorAll('.skin-btn').forEach((btn) => {
+      btn.addEventListener('click', () => applySkin(btn.dataset.skin));
+    });
+
+    document.querySelectorAll('.pose-btn').forEach((btn) => {
+      btn.addEventListener('click', () => applyPose(btn.dataset.pose));
+    });
+
+    document.querySelectorAll('.cam-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.cam;
+        const p = CAM_PRESETS[key];
+        if (!p) return;
+        camLerp = {
+          startPos: camera.position.clone(),
+          startTgt: controls.target.clone(),
+          endPos: p.pos.clone(),
+          endTgt: p.tgt.clone(),
+          t: 0,
+        };
+        document.querySelectorAll('.cam-btn').forEach((b) => {
+          const on = b.dataset.cam === key;
+          b.className = on
+            ? 'cam-btn text-[11px] px-2 py-1 rounded-md bg-cyan-500/25 border border-cyan-400/60 text-cyan-100 font-medium backdrop-blur cursor-pointer'
+            : 'cam-btn text-[11px] px-2 py-1 rounded-md bg-[#0b1222]/80 border border-[var(--border)] text-slate-300 hover:text-white backdrop-blur cursor-pointer';
+        });
+      });
+    });
+
+    document.querySelectorAll('.map-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentMapTab = btn.dataset.map;
+        document.querySelectorAll('.map-btn').forEach((b) => {
+          const on = b.dataset.map === currentMapTab;
+          b.className = on
+            ? 'map-btn text-[11px] px-2 py-1 rounded-md bg-cyan-500/25 border border-cyan-400/60 text-cyan-100 font-medium cursor-pointer'
+            : 'map-btn text-[11px] px-2 py-1 rounded-md bg-[var(--secondary)] border border-[var(--border)] text-slate-300 cursor-pointer';
+        });
+        updateInspectorPreview();
+      });
+    });
+
+    const btnRelief = document.getElementById('btn-relief');
+    btnRelief.addEventListener('click', () => {
+      reliefOn = !reliefOn;
+      sharedUniforms.uReliefOn.value = reliefOn ? 1.0 : 0.0;
+      btnRelief.textContent = reliefOn ? '✦ 3D Relief: ON' : '✦ 3D Relief: OFF';
+      btnRelief.className = reliefOn
+        ? 'text-xs px-2.5 py-1.5 rounded-lg border border-cyan-400/70 bg-cyan-500/20 text-cyan-200 font-semibold transition cursor-pointer'
+        : 'text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-slate-400 font-medium transition cursor-pointer';
+    });
+
+    const btnLight = document.getElementById('btn-light-orbit');
+    btnLight.addEventListener('click', () => {
+      lightOrbit = !lightOrbit;
+      btnLight.textContent = lightOrbit ? '💡 Raking Light: ON' : '💡 Raking Light: PAUSED';
+      btnLight.className = lightOrbit
+        ? 'text-xs px-2.5 py-1.5 rounded-lg border border-amber-400/60 bg-amber-500/20 text-amber-200 font-medium transition cursor-pointer'
+        : 'text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-slate-400 font-medium transition cursor-pointer';
+    });
+
+    const btnSpin = document.getElementById('btn-spin');
+    btnSpin.addEventListener('click', () => {
+      turntable = !turntable;
+      btnSpin.textContent = turntable ? '⟳ Turntable: ON' : '⟳ Turntable: OFF';
+      btnSpin.className = turntable
+        ? 'text-[11px] px-2.5 py-1 rounded-lg bg-cyan-500/25 border border-cyan-400/60 text-cyan-100 font-semibold backdrop-blur cursor-pointer'
+        : 'text-[11px] px-2.5 py-1 rounded-lg bg-[#0b1222]/85 border border-[var(--border)] text-slate-300 hover:text-white backdrop-blur cursor-pointer';
+    });
+
+    const btnSplit = document.getElementById('btn-split');
+    const splitUi = document.getElementById('split-ui');
+    const splitLine = document.getElementById('split-line');
+    const splitSlider = document.getElementById('split-slider');
+    btnSplit.addEventListener('click', () => {
+      splitOn = !splitOn;
+      sharedUniforms.uSplitOn.value = splitOn ? 1.0 : 0.0;
+      splitUi.classList.toggle('hidden', !splitOn);
+      btnSplit.className = splitOn
+        ? 'text-xs px-3 py-1.5 rounded-lg border border-pink-400 bg-pink-500/30 text-pink-100 font-semibold cursor-pointer'
+        : 'text-xs px-3 py-1.5 rounded-lg border border-pink-400/50 bg-pink-500/15 text-pink-200 font-medium hover:opacity-90 cursor-pointer';
+    });
+    splitSlider.addEventListener('input', (e) => {
+      const v = parseFloat(e.target.value);
+      sharedUniforms.uSplitX.value = v / 100;
+      splitLine.style.left = `${v}%`;
+    });
+
+    // Mobile drawer toggle
+    const btnDrawer = document.getElementById('btn-mobile-drawer');
+    const sidebar = document.getElementById('pbr-sidebar');
+    btnDrawer.addEventListener('click', () => {
+      sidebar.classList.toggle('hidden');
+      btnDrawer.textContent = sidebar.classList.contains('hidden') ? '⚙ PBR Maps' : '✕ Hide Maps';
+    });
+
+    // Sliders
+    document.getElementById('sl-normal').addEventListener('input', (e) => {
+      const v = parseFloat(e.target.value);
+      document.getElementById('val-normal').textContent = v.toFixed(2);
+      if (mainMat) mainMat.normalScale.set(v, v);
+    });
+    document.getElementById('sl-pom').addEventListener('input', (e) => {
+      const v = parseFloat(e.target.value);
+      document.getElementById('val-pom').textContent = v.toFixed(3);
+      sharedUniforms.uPomScale.value = v;
+    });
+    document.getElementById('sl-ao').addEventListener('input', (e) => {
+      const v = parseFloat(e.target.value);
+      document.getElementById('val-ao').textContent = v.toFixed(2);
+      if (mainMat) mainMat.aoMapIntensity = v;
+    });
+    document.getElementById('sl-emissive').addEventListener('input', (e) => {
+      const v = parseFloat(e.target.value);
+      document.getElementById('val-emissive').textContent = v.toFixed(2);
+      if (mainMat && currentSkin !== 'clay_flat' && currentSkin !== 'clay_normals') {
+        mainMat.emissiveIntensity = v;
+      }
+    });
+    document.getElementById('sl-light').addEventListener('input', (e) => {
+      lightAngleDeg = parseFloat(e.target.value);
+      lightOrbit = false;
+      btnLight.textContent = '💡 Raking Light: MANUAL';
+      document.getElementById('val-light').textContent = `${Math.round(lightAngleDeg)}°`;
+    });
+    document.getElementById('sl-speed').addEventListener('input', (e) => {
+      animSpeed = parseFloat(e.target.value);
+      document.getElementById('val-speed').textContent = `${animSpeed.toFixed(2)}×`;
+      if (actions.SambaDance && currentPose === 'dance') {
+        actions.SambaDance.setEffectiveTimeScale(animSpeed);
+      }
+    });
+
+    // Resize
+    function resize() {
+      const w = stageWrap.clientWidth || 800;
+      const h = stageWrap.clientHeight || 560;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h, false);
+      composer.setSize(w, h);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    // Procedural Hero Idle helpers
+    const qTmp = new THREE.Quaternion();
+    const eulTmp = new THREE.Euler();
+    const clock = new THREE.Clock();
+    let elapsed = 0;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      elapsed += dt;
+
+      if (mixer && currentPose === 'dance') {
+        mixer.update(dt);
+      } else if (currentPose === 'hero' && bones['mixamorig:LeftArm']) {
+        const b = Math.sin(elapsed * 1.8);
+        const s = Math.sin(elapsed * 0.9);
+        // Natural relaxed Hero A-Pose (lower arms smoothly + slight elbow bend + breathing)
+        eulTmp.set(0.08, 0.0, 1.08 + b * 0.025);
+        qTmp.setFromEuler(eulTmp);
+        bones['mixamorig:LeftArm'].quaternion.copy(restQuats['mixamorig:LeftArm']).multiply(qTmp);
+
+        eulTmp.set(0.08, 0.0, -1.08 - b * 0.025);
+        qTmp.setFromEuler(eulTmp);
+        bones['mixamorig:RightArm'].quaternion.copy(restQuats['mixamorig:RightArm']).multiply(qTmp);
+
+        if (bones['mixamorig:LeftForeArm']) {
+          eulTmp.set(0.18, 0.24, 0.0);
+          qTmp.setFromEuler(eulTmp);
+          bones['mixamorig:LeftForeArm'].quaternion.copy(restQuats['mixamorig:LeftForeArm']).multiply(qTmp);
+        }
+        if (bones['mixamorig:RightForeArm']) {
+          eulTmp.set(0.18, -0.24, 0.0);
+          qTmp.setFromEuler(eulTmp);
+          bones['mixamorig:RightForeArm'].quaternion.copy(restQuats['mixamorig:RightForeArm']).multiply(qTmp);
+        }
+        if (bones['mixamorig:Spine2']) {
+          eulTmp.set(b * 0.028, s * 0.035, 0);
+          qTmp.setFromEuler(eulTmp);
+          bones['mixamorig:Spine2'].quaternion.copy(restQuats['mixamorig:Spine2']).multiply(qTmp);
+        }
+        if (bones['mixamorig:Head']) {
+          eulTmp.set(-0.02 + b * 0.02, Math.sin(elapsed * 0.65) * 0.14, 0);
+          qTmp.setFromEuler(eulTmp);
+          bones['mixamorig:Head'].quaternion.copy(restQuats['mixamorig:Head']).multiply(qTmp);
+        }
+      }
+
+      if (turntable && modelRoot) {
+        modelRoot.rotation.y += dt * 0.55;
+      }
+
+      if (lightOrbit) {
+        lightAngleDeg = (lightAngleDeg + dt * 36) % 360;
+        document.getElementById('sl-light').value = Math.round(lightAngleDeg);
+        document.getElementById('val-light').textContent = `${Math.round(lightAngleDeg)}°`;
+      }
+      const rad = (lightAngleDeg * Math.PI) / 180;
+      const lx = Math.cos(rad) * 2.45;
+      const lz = Math.sin(rad) * 2.45;
+      const ly = 1.65 + Math.sin(rad * 2) * 0.35;
+      keyLight.position.set(lx, ly, lz);
+      lightOrb.position.set(lx * 0.62, ly * 0.72, lz * 0.62);
+
+      if (camLerp) {
+        camLerp.t = Math.min(1, camLerp.t + dt * 3.0);
+        const ease = 1 - Math.pow(1 - camLerp.t, 3);
+        camera.position.lerpVectors(camLerp.startPos, camLerp.endPos, ease);
+        controls.target.lerpVectors(camLerp.startTgt, camLerp.endTgt, ease);
+        if (camLerp.t >= 1) camLerp = null;
+      }
+
+      controls.update();
+      composer.render();
+    }
+    animate();
+  </script>
+</body>
+</html>
