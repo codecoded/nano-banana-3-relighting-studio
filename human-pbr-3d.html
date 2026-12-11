@@ -63,8 +63,8 @@
           ⚙ PBR Maps
         </button>
         <button id="btn-relief" type="button"
-          class="text-xs px-2.5 py-1.5 rounded-lg border border-cyan-400/70 bg-cyan-500/20 text-cyan-200 font-semibold transition cursor-pointer">
-          ✦ 3D Relief: ON
+          class="text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-slate-400 font-medium transition cursor-pointer">
+          ✦ 3D Relief: OFF
         </button>
         <button id="btn-light-orbit" type="button"
           class="text-xs px-2.5 py-1.5 rounded-lg border border-amber-400/60 bg-amber-500/20 text-amber-200 font-medium transition cursor-pointer">
@@ -182,17 +182,17 @@
             <div>
               <div class="flex justify-between mb-1">
                 <span class="text-slate-300">Tangent Normal Strength</span>
-                <span id="val-normal" class="font-mono text-[var(--code-foreground)]">1.55</span>
+                <span id="val-normal" class="font-mono text-[var(--code-foreground)]">0.00</span>
               </div>
-              <input id="sl-normal" type="range" min="0" max="2.6" step="0.05" value="1.55" class="w-full accent-cyan-400 h-1.5" />
+              <input id="sl-normal" type="range" min="0" max="2.6" step="0.05" value="0" class="w-full accent-cyan-400 h-1.5" />
             </div>
 
             <div>
               <div class="flex justify-between mb-1">
                 <span class="text-slate-300">Steep POM Depth (6-Step)</span>
-                <span id="val-pom" class="font-mono text-[var(--code-foreground)]">0.022</span>
+                <span id="val-pom" class="font-mono text-[var(--code-foreground)]">0.000</span>
               </div>
-              <input id="sl-pom" type="range" min="0" max="0.045" step="0.002" value="0.022" class="w-full accent-cyan-400 h-1.5" />
+              <input id="sl-pom" type="range" min="0" max="0.045" step="0.002" value="0" class="w-full accent-cyan-400 h-1.5" />
             </div>
 
             <div>
@@ -522,7 +522,7 @@
           .replace('#include <roughnessmap_fragment>', `
             float roughnessFactor = roughness;
             #ifdef USE_ROUGHNESSMAP
-              if (!inFlatHalf && uReliefOn > 0.5) {
+              if (!inFlatHalf) {
                 vec4 texelRoughness = texture2D(roughnessMap, pUv);
                 roughnessFactor *= texelRoughness.g;
               } else {
@@ -533,7 +533,7 @@
           .replace('#include <metalnessmap_fragment>', `
             float metalnessFactor = metalness;
             #ifdef USE_METALNESSMAP
-              if (!inFlatHalf && uReliefOn > 0.5) {
+              if (!inFlatHalf) {
                 vec4 texelMetalness = texture2D(metalnessMap, pUv);
                 metalnessFactor *= texelMetalness.b;
               } else {
@@ -552,7 +552,7 @@
           `)
           .replace('#include <aomap_fragment>', `
             #ifdef USE_AOMAP
-              if (!inFlatHalf && uReliefOn > 0.5) {
+              if (!inFlatHalf) {
                 float ambientOcclusion = (texture2D(aoMap, pUv).r - 1.0) * aoMapIntensity + 1.0;
                 reflectedLight.indirectDiffuse *= ambientOcclusion;
                 #if defined(USE_CLEARCOAT)
@@ -570,7 +570,7 @@
           `)
           .replace('#include <emissivemap_fragment>', `
             #ifdef USE_EMISSIVEMAP
-              if (!inFlatHalf && uReliefOn > 0.5) {
+              if (!inFlatHalf) {
                 vec4 emissiveColor = texture2D(emissiveMap, pUv);
                 totalEmissiveRadiance *= emissiveColor.rgb;
               } else {
@@ -585,6 +585,7 @@
     // Scene State
     let modelRoot = null;
     let skinnedMesh = null;
+    let lensMesh = null;
     let mainMat = null;
     let mixer = null;
     let actions = {};
@@ -595,7 +596,7 @@
     let lastTexturedSkin = 'cyber';
     let currentPose = 'dance';
     let currentMapTab = 'albedo';
-    let reliefOn = true;
+    let reliefOn = false;
     let lightOrbit = true;
     let lightAngleDeg = 42;
     let animSpeed = 0.75;
@@ -754,15 +755,33 @@
       './assets/human_cyber_nb3.glb',
       async (gltf) => {
         modelRoot = gltf.scene;
+        const glassMat = new THREE.MeshPhysicalMaterial({
+          color: 0x0d111a,
+          transparent: true,
+          opacity: 0.28,
+          roughness: 0.05,
+          metalness: 0.20,
+          clearcoat: 1.0,
+          clearcoatRoughness: 0.04,
+          depthWrite: false,
+          side: THREE.DoubleSide,
+        });
         modelRoot.traverse((obj) => {
           if (obj.isMesh) {
-            obj.castShadow = true;
-            obj.receiveShadow = true;
-            // Ensure uv2 exists for Three.js aoMap
-            if (obj.geometry && obj.geometry.attributes.uv && !obj.geometry.attributes.uv2) {
-              obj.geometry.setAttribute('uv2', obj.geometry.attributes.uv);
+            const isLens = obj.material && obj.material.name === 'NB3_GlassesLens_Glass';
+            if (isLens) {
+              obj.castShadow = false;
+              obj.receiveShadow = false;
+              obj.renderOrder = 2;
+              lensMesh = obj;
+            } else {
+              obj.castShadow = true;
+              obj.receiveShadow = true;
+              if (obj.geometry && obj.geometry.attributes.uv && !obj.geometry.attributes.uv2) {
+                obj.geometry.setAttribute('uv2', obj.geometry.attributes.uv);
+              }
+              skinnedMesh = obj;
             }
-            skinnedMesh = obj;
           }
           if (obj.isBone) {
             bones[obj.name] = obj;
@@ -780,9 +799,13 @@
         modelRoot.position.y -= box2.min.y;
         scene.add(modelRoot);
 
-        // Setup custom 5-Map PBR + Steep POM material
+        // Setup custom PBR material (3D relief off by default)
+        sharedUniforms.uPomScale.value = 0.0;
+        sharedUniforms.uReliefOn.value = 0.0;
         mainMat = createPomPbrMaterial();
+        mainMat.normalScale.set(0.0, 0.0);
         if (skinnedMesh) skinnedMesh.material = mainMat;
+        if (lensMesh) lensMesh.material = glassMat;
 
         // Setup 65-bone animation mixer
         mixer = new THREE.AnimationMixer(modelRoot);

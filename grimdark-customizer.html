@@ -210,16 +210,16 @@
               </div>
               <div>
                 <div class="flex justify-between mb-0.5">
-                  <span class="text-slate-300">3D Normal Relief &amp; Steep POM</span>
-                  <span id="val-relief" class="font-mono text-cyan-300">1.55</span>
+                  <span class="text-slate-300">Surface Micro-Bump (Optional)</span>
+                  <span id="val-relief" class="font-mono text-slate-400">OFF (0.00)</span>
                 </div>
-                <input id="sl-relief" type="range" min="0" max="2.5" step="0.05" value="1.55" class="w-full accent-cyan-400 h-1.5" />
+                <input id="sl-relief" type="range" min="0" max="1.2" step="0.05" value="0" class="w-full accent-cyan-400 h-1.5" />
               </div>
             </div>
           </div>
         </section>
 
-        <!-- Slot 2, 3, 4: Vest, Boots, Comm-Pods -->
+        <!-- Slot 2, 3, 4, 5: Vest, Boots, Comm-Pods, Eyewear -->
         <section class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-3.5 space-y-3">
           <!-- Vest & Gauntlets -->
           <div class="space-y-1.5">
@@ -266,6 +266,20 @@
               <button type="button" data-slot="pods" data-val="grim_obsidian" class="part-btn text-[11px] px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-slate-300 cursor-pointer">Crimson Sensor</button>
               <button type="button" data-slot="pods" data-val="cyber" class="part-btn text-[11px] px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-slate-300 cursor-pointer">Cyan Synth-Pods</button>
               <button type="button" data-slot="pods" data-val="kintsugi" class="part-btn text-[11px] px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-slate-300 cursor-pointer">Obsidian Gold</button>
+            </div>
+          </div>
+
+          <!-- Eyewear Lenses (Separate 3D Glass Mesh!) -->
+          <div class="space-y-1.5 pt-2 border-t border-[var(--border)]">
+            <div class="flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+              <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-200">5. Glasses Lenses (3D Glass Mesh)</h2>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-lens="smoked" class="lens-btn text-[11px] px-2.5 py-1.5 rounded-lg border border-orange-400 bg-orange-500/20 text-orange-100 font-semibold cursor-pointer">Smoked Glass</button>
+              <button type="button" data-lens="dark" class="lens-btn text-[11px] px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-slate-300 cursor-pointer">Dark Shades</button>
+              <button type="button" data-lens="amber" class="lens-btn text-[11px] px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-slate-300 cursor-pointer">Amber NVG</button>
+              <button type="button" data-lens="none" class="lens-btn text-[11px] px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-slate-300 cursor-pointer">Clear / Hidden</button>
             </div>
           </div>
         </section>
@@ -424,11 +438,11 @@
       emissive: makeCanvasTex(comp.emissive, true),
     };
 
-    // Custom Steep POM Material
+    // Relief strictly OFF by default on smooth 28k-tri human geometry
     const sharedUniforms = {
       uHeightMap: { value: liveTex.height },
-      uPomScale: { value: 0.022 },
-      uReliefOn: { value: 1.0 },
+      uPomScale: { value: 0.0 },
+      uReliefOn: { value: 0.0 },
     };
 
     function createPomMaterial() {
@@ -436,14 +450,14 @@
         color: 0xffffff,
         map: liveTex.albedo,
         normalMap: liveTex.normal,
-        normalScale: new THREE.Vector2(1.55, 1.55),
+        normalScale: new THREE.Vector2(0.0, 0.0),
         roughnessMap: liveTex.orm,
         metalnessMap: liveTex.orm,
         aoMap: liveTex.orm,
-        aoMapIntensity: 0.95,
+        aoMapIntensity: 0.72,
         emissiveMap: liveTex.emissive,
         emissive: new THREE.Color(0xff6b42),
-        emissiveIntensity: 1.45,
+        emissiveIntensity: 1.35,
         roughness: 1.0,
         metalness: 1.0,
         side: THREE.DoubleSide,
@@ -866,20 +880,33 @@
 
         gltf.bufferViews = newBvs;
         gltf.buffers = [{ byteLength: cursor }];
-        gltf.materials = [{
-          name: `Grimdark_Custom_${loadout.trousers}`,
-          doubleSided: true,
-          pbrMetallicRoughness: {
-            baseColorTexture: { index: 0 },
-            metallicRoughnessTexture: { index: 2 },
-            metallicFactor: 1.0,
-            roughnessFactor: 1.0,
+        const curNorm = parseFloat(document.getElementById('sl-relief').value) || 0.0;
+        gltf.materials = [
+          {
+            name: `Grimdark_Custom_${loadout.trousers}`,
+            doubleSided: true,
+            pbrMetallicRoughness: {
+              baseColorTexture: { index: 0 },
+              metallicRoughnessTexture: { index: 2 },
+              metallicFactor: 1.0,
+              roughnessFactor: 1.0,
+            },
+            ...(curNorm > 0.01 ? { normalTexture: { index: 1, scale: curNorm } } : {}),
+            occlusionTexture: { index: 2, strength: 0.72 },
+            emissiveTexture: { index: 3 },
+            emissiveFactor: [1.0, 1.0, 1.0],
           },
-          normalTexture: { index: 1, scale: 1.45 },
-          occlusionTexture: { index: 2, strength: 0.92 },
-          emissiveTexture: { index: 3 },
-          emissiveFactor: [1.0, 1.0, 1.0],
-        }];
+          {
+            name: 'NB3_GlassesLens_Glass',
+            doubleSided: true,
+            alphaMode: 'BLEND',
+            pbrMetallicRoughness: {
+              baseColorFactor: [0.06, 0.08, 0.12, 0.30],
+              metallicFactor: 0.22,
+              roughnessFactor: 0.05,
+            },
+          },
+        ];
 
         let jStr = JSON.stringify(gltf);
         while (new TextEncoder().encode(jStr).byteLength % 4 !== 0) jStr += ' ';
@@ -957,6 +984,20 @@
       }
     }
 
+    let lensMesh = null;
+    const glassMat = new THREE.MeshPhysicalMaterial({
+      color: 0x0d111a,
+      transparent: true,
+      opacity: 0.30,
+      roughness: 0.05,
+      metalness: 0.18,
+      reflectivity: 0.9,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.04,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    });
+
     // Boot: load zone mask + base grimdark + urban camo trousers + GLB
     async function init() {
       loadingMsg.textContent = 'Loading discrete UV island zone masks & Grimdark PBR packs…';
@@ -977,15 +1018,23 @@
       const loader = new GLTFLoader();
       const gltf = await loader.parseAsync(rawGlbBuffer, './assets/');
       modelRoot = gltf.scene;
-      let meshObj = null;
+      let bodyMesh = null;
       modelRoot.traverse((obj) => {
         if (obj.isMesh) {
-          obj.castShadow = true;
-          obj.receiveShadow = true;
-          if (obj.geometry?.attributes?.uv && !obj.geometry.attributes.uv2) {
-            obj.geometry.setAttribute('uv2', obj.geometry.attributes.uv);
+          const isLens = obj.material && obj.material.name === 'NB3_GlassesLens_Glass';
+          if (isLens) {
+            obj.castShadow = false;
+            obj.receiveShadow = false;
+            obj.renderOrder = 2;
+            lensMesh = obj;
+          } else {
+            obj.castShadow = true;
+            obj.receiveShadow = true;
+            if (obj.geometry?.attributes?.uv && !obj.geometry.attributes.uv2) {
+              obj.geometry.setAttribute('uv2', obj.geometry.attributes.uv);
+            }
+            bodyMesh = obj;
           }
-          meshObj = obj;
         }
         if (obj.isBone) {
           bones[obj.name] = obj;
@@ -1001,7 +1050,8 @@
       scene.add(modelRoot);
 
       mainMat = createPomMaterial();
-      if (meshObj) meshObj.material = mainMat;
+      if (bodyMesh) bodyMesh.material = mainMat;
+      if (lensMesh) lensMesh.material = glassMat;
 
       mixer = new THREE.AnimationMixer(modelRoot);
       gltf.animations.forEach((clip) => { actions[clip.name] = mixer.clipAction(clip); });
@@ -1085,10 +1135,35 @@
 
     document.getElementById('sl-relief').addEventListener('input', (e) => {
       const v = parseFloat(e.target.value);
-      document.getElementById('val-relief').textContent = v.toFixed(2);
+      document.getElementById('val-relief').textContent = v <= 0.01 ? 'OFF (0.00)' : v.toFixed(2);
       if (mainMat) mainMat.normalScale.set(v, v);
-      sharedUniforms.uPomScale.value = (v / 1.55) * 0.022;
-      sharedUniforms.uReliefOn.value = v > 0.02 ? 1.0 : 0.0;
+      sharedUniforms.uPomScale.value = 0.0; // Keep Steep POM off on smooth organic human mesh
+      sharedUniforms.uReliefOn.value = v > 0.01 ? 1.0 : 0.0;
+    });
+
+    const LENS_PRESETS = {
+      smoked: { visible: true,  color: 0x0d111a, opacity: 0.30, metalness: 0.18, roughness: 0.05 },
+      dark:   { visible: true,  color: 0x06070a, opacity: 0.84, metalness: 0.55, roughness: 0.06 },
+      amber:  { visible: true,  color: 0xd97706, opacity: 0.42, metalness: 0.25, roughness: 0.06 },
+      none:   { visible: false, color: 0x0d111a, opacity: 0.0,  metalness: 0.10, roughness: 0.05 },
+    };
+    document.querySelectorAll('.lens-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const cfg = LENS_PRESETS[btn.dataset.lens];
+        if (!cfg || !lensMesh) return;
+        lensMesh.visible = cfg.visible;
+        glassMat.color.setHex(cfg.color);
+        glassMat.opacity = cfg.opacity;
+        glassMat.metalness = cfg.metalness;
+        glassMat.roughness = cfg.roughness;
+        glassMat.needsUpdate = true;
+        document.querySelectorAll('.lens-btn').forEach((b) => {
+          const on = b === btn;
+          b.className = on
+            ? 'lens-btn text-[11px] px-2.5 py-1.5 rounded-lg border border-orange-400 bg-orange-500/20 text-orange-100 font-semibold cursor-pointer'
+            : 'lens-btn text-[11px] px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-slate-300 cursor-pointer';
+        });
+      });
     });
 
     const btnZones = document.getElementById('btn-zones');
@@ -1115,7 +1190,10 @@
         mainMat.roughness = 0.36;
         mainMat.metalness = 0.08;
         mainMat.emissiveIntensity = 0;
+        mainMat.normalScale.set(1.2, 1.2);
+        sharedUniforms.uReliefOn.value = 1.0;
       } else {
+        const v = parseFloat(document.getElementById('sl-relief').value) || 0.0;
         mainMat.map = liveTex.albedo;
         mainMat.roughnessMap = liveTex.orm;
         mainMat.metalnessMap = liveTex.orm;
@@ -1123,7 +1201,9 @@
         mainMat.color.setHex(0xffffff);
         mainMat.roughness = 1.0;
         mainMat.metalness = 1.0;
-        mainMat.emissiveIntensity = 1.45;
+        mainMat.emissiveIntensity = 1.35;
+        mainMat.normalScale.set(v, v);
+        sharedUniforms.uReliefOn.value = v > 0.01 ? 1.0 : 0.0;
       }
       mainMat.needsUpdate = true;
     });
